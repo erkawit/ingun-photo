@@ -12,7 +12,7 @@ export async function lookForUpdate(asked) {
     found = await api('update-look')
     saveSettings({ looked: Date.now() })
     updateSpot.hidden = !found.new
-    if (found.new) { updateSpot.lastChild.textContent = t('newVersion', found.version); if (asked) offer(); else if (s.skipped !== found.version) toast(t('newVersion', found.version), t('look'), offer, 12000) }
+    if (found.new) { updateSpot.lastChild.textContent = t('newVersion', found.version); if (asked) offer(); else if (s.skipped !== found.version) toast(t('newVersion', found.version), t('show'), offer, 12000) }
     else if (asked) toast(t('newest', state.start.version))
   } catch (e) { if (asked) toast(e.message === 'offline' ? t('offline') : t('failed', e.message)) }
 }

@@ -34,7 +34,7 @@ export function openViewer(items, at, onleave) {
   function drawTop() {
     if (!item) return
     const act = actions([item], () => {}), liked = lib.own.favourites.has(item.path)
-    top.replaceChildren(button('arrow-left', t('back'), () => drop(page), { only: true, key: 'Escape' }), h('div.name', h('b', nameOf(item.path)), h('small', day(item.time), ' · ', new Date(item.time).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }))),
+    top.replaceChildren(...[button('arrow-left', t('back'), () => drop(page), { only: true, key: 'Escape' }), h('div.name', h('b', nameOf(item.path)), h('small', day(item.time), ' · ', new Date(item.time).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }))),
       button('sliders-horizontal', t('edit'), edit, { cls: 'main', key: 'Ctrl+E' }),
       button('heart', liked ? t('unlike') : t('like'), act.favourite.run, { only: true, cls: liked ? 'liked' : '', key: 'F' }),
       !item.video && button('rotate-cw', t('turnRight'), () => turn(true), { only: true, key: 'R' }),
@@ -42,7 +42,7 @@ export function openViewer(items, at, onleave) {
       button('presentation', t('slides'), slideshow, { only: true, key: 'F5' }),
       button('maximize', t('full'), () => fullscreen(), { only: true, key: 'F11' }),
       button('trash-2', t('delete'), del, { only: true, key: 'Delete' }),
-      button('ellipsis', t('more'), e => menu(e.currentTarget, Object.values(actions([item], () => {})).filter(a => !a.off && a.key !== 'Ctrl+E' && a.ic !== 'trash-2')), { only: true }))
+      button('ellipsis', t('more'), e => menu(e.currentTarget, Object.values(actions([item], () => {})).filter(a => !a.off && a.key !== 'Ctrl+E' && a.ic !== 'trash-2')), { only: true })].filter(Boolean))
   }
   const edit = () => { media?.pause?.(); item.video ? openFilm([item]) : openPhoto(item, path => { if (path !== item.path) { items.splice(at + 1, 0, { ...item, path, modified: Date.now() }); at++ } else item.modified = Date.now() }) }
   async function del() {
