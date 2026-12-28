@@ -1,17 +1,30 @@
 // Single place for release facts.
-// published: false hides every download link and shows "in development". Set it to true once the files are on the release.
+// published: false hides every download link and shows "in testing". Set it to true once the files are on the release.
 // Links name the version, because releases/latest breaks while a new release has no files yet.
 window.RELEASE = {
   published: false,
-  repo: "", // the repository is private, so the site does not link to it. Fill in https://github.com/erkawit/ingun-photo once it is public.
+  repo: "https://github.com/erkawit/ingun-photo",
   version: "",
   sums: "",
   // url: the download, alt: a second kind of file, altName: what to call it, requires: the lowest system version
-  windows: { url: "", alt: "", altName: "", size: "", requires: "" },
-  mac: { url: "", alt: "", altName: "", size: "", requires: "" },
-  linux: { url: "", alt: "", altName: "", size: "", requires: "" },
-  android: { url: "", alt: "", altName: "", size: "", requires: "" },
-  // What the published version does. The table shows once there are rows.
-  // [Thai, English, Windows, Mac, Linux, Android]: true, false or "untested" (built, not tried on a real device).
-  features: []
+  windows: { url: "", alt: "", altName: "", size: "", requires: "Windows 10 1809+, 64-bit" },
+  mac: { url: "", alt: "", altName: "", size: "", requires: "macOS 12+, Apple / Intel" },
+  linux: { url: "", alt: "", altName: "", size: "", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
+  android: { url: "", alt: "", altName: "", size: "", requires: "Android 8.0+" },
+  // What the apps do. The table shows once there are rows.
+  // [Thai, English, Windows, Mac, Linux, Android]: true, false or "untested" (built, not tried yet).
+  features: [
+    ["รูปและวิดีโอตามวัน อัลบั้ม รายการโปรด และค้นหา", "Photos and videos by day, albums, favourites and search", true, true, true, true],
+    ["หารูปซ้ำ และทำคอลลาจ", "Find duplicates, and make collages", true, true, true, true],
+    ["ให้ดาว ติดป้ายกำกับ และแก้ไขหลายรูปพร้อมกัน", "Stars, labels, and editing many photos at once", true, true, true, false],
+    ["ครอบตัด แสงสี ฟิลเตอร์ ข้อความ สติกเกอร์ วาด", "Crop, light and colour, filters, text, stickers, drawing", true, true, true, true],
+    ["ลบจุด และปิดบังส่วนที่ไม่อยากให้เห็น", "Remove spots, and hide what others should not see", true, true, true, true],
+    ["ลบพื้นหลัง และปรับแสงเฉพาะจุด", "Cut out the background, and adjust one area", true, true, true, false],
+    ["กลับเป็นต้นฉบับได้หลังบันทึกทับ", "Go back to the original after saving over it", true, true, true, false],
+    ["ต่อคลิป ทรานซิชัน ข้อความ และส่งออกถึง 4K", "Join clips, transitions, titles, and export up to 4K", true, true, true, true],
+    ["ใส่เพลงในวิดีโอ", "Music in a video", true, true, true, "untested"],
+    ["อัดเสียงพูดในแอพ", "Record a voice in the app", false, false, false, "untested"],
+    ["กรีนสกรีน ซับไตเติล และจุดคีย์เฟรม", "Green screen, subtitles and key points", true, true, true, false],
+    ["ส่งไฟล์ให้แอพ IngUn ตัวอื่น", "Hand files to other IngUn apps", "untested", "untested", "untested", "untested"]
+  ]
 };

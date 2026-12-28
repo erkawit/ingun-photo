@@ -1,3 +1,10 @@
+// The address of a screenshot in img/shots/. The computer app has one for every language and theme. On Android some
+// exist in one kind only, so there the language counts before the theme.
+window.SHOT = (name, lang, dark) => {
+  if (name.startsWith("pc-")) return `img/shots/${name}-${dark ? "dark" : "light"}-${lang}.webp`;
+  const both = /-(albums|create|editor-filters|gallery)$/.test(name), english = both ? lang === "en" : /-(settings|video)$/.test(name);
+  return `img/shots/${name}-${english ? "en-dark" : "th-light"}.webp`;
+};
 // Hands-on demos drawn by the browser itself. They are not the app. Used by index.html and manual.html.
 // Each takes an empty box and L(thai, english), and fills the box.
 {

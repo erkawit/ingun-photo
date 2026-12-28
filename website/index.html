@@ -5,9 +5,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IngUn Photos | แอพจัดการและแต่งรูปกับวิดีโอ</title>
-<meta name="description" content="IngUn Photos แอพดู จัดการ และแต่งรูปกับวิดีโอ สำหรับ Windows, Mac, Linux และ Android กำลังพัฒนารุ่นแรก ลองเครื่องมือแต่งภาพตัวอย่างบนเว็บได้เลย">
+<meta name="description" content="IngUn Photos แอพดู จัดการ และแต่งรูปกับวิดีโอ สำหรับ Windows, Mac, Linux และ Android กำลังทดสอบรุ่นแรก ลองเครื่องมือแต่งภาพตัวอย่างบนเว็บได้เลย">
 <meta property="og:title" content="IngUn Photos">
-<meta property="og:description" content="แอพดู จัดการ และแต่งรูปกับวิดีโอ กำลังพัฒนารุ่นแรก">
+<meta property="og:description" content="แอพดู จัดการ และแต่งรูปกับวิดีโอ กำลังทดสอบรุ่นแรก">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ingun-photo.vercel.app/">
 <meta property="og:image" content="https://ingun-photo.vercel.app/img/og.jpg">
@@ -23,11 +23,11 @@
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m5 17 4.5-5 3.5 4 2.5-2.500 3.500 3.500"/></symbol><symbol id="i-movie" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z"/></symbol><symbol id="i-album" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M6.500 5h11"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-right" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.500-4.500M12 15l4.500-4.500M5 20h14"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol><symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M9 3v2.500M13 3v2.500"/></symbol></svg>
 <a class="skip" href="#main" data-i="skip">ข้ามไปเนื้อหา</a>
 <header><div class="in">
   <a class="logo" href="#main"><img src="img/logo.png" alt="" width="40" height="40"><span>IngUn <b>Photos</b></span></a>
-  <nav><a href="#light" data-i="n1">แต่งรูป</a><a href="#video" data-i="n2">ตัดวิดีโอ</a><a href="#plan" data-i="n3">รุ่นแรกมีอะไร</a><a href="#download" data-i="n4">ดาวน์โหลด</a><a href="manual" data-i="n5">คู่มือใช้งาน</a></nav>
+  <nav><a href="#look" data-i="n0">หน้าจอ</a><a href="#light" data-i="n1">แต่งรูป</a><a href="#video" data-i="n2">ตัดวิดีโอ</a><a href="#plan" data-i="n3">ทำอะไรได้</a><a href="#download" data-i="n4">ดาวน์โหลด</a><a href="manual" data-i="n5">คู่มือใช้งาน</a></nav>
   <button class="tog" id="lang" type="button" lang="en">English</button>
   <div class="seg" role="group" id="theme"><button type="button" data-t="light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></button><button type="button" data-t="dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
 </div></header>
@@ -36,58 +36,64 @@
   <h1 data-i="h1">แต่งรูป ตัดวิดีโอ จบ​ในแอพ​เดียว</h1>
   <p class="lead" data-i="sub">IngUn Photos คือแอพดู จัดการ และแต่งรูปกับวิดีโอ สำหรับ Windows, Mac, Linux และ Android</p>
   <div class="dl" id="herodl"></div>
-  <div class="stage" aria-hidden="true">
-    <div class="win">
-      <div class="side"><div class="ws"><img src="img/logo.png" alt=""><b>IngUn Photos</b></div>
-        <small data-i="s1">คลังภาพ</small><div class="it on"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg><span data-i="s2">รูปทั้งหมด</span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-movie"/></svg><span data-i="s3">วิดีโอ</span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg><span data-i="s4">รายการโปรด</span></div>
-        <small data-i="s5">อัลบั้ม</small><div class="it"><svg class="i" aria-hidden="true"><use href="#i-album"/></svg><span data-i="s6">ทริปทะเล</span></div><div class="it"><svg class="i" aria-hidden="true"><use href="#i-album"/></svg><span data-i="s7">ร้านอร่อย</span></div></div>
-      <div class="work"><div class="bar"><b data-i="s2b">รูปทั้งหมด</b><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></div>
-        <div class="lib"><p data-i="s8">เมื่อวาน</p><div class="pics"><span class="on"><img src="img/photos/sea.webp" alt=""></span><span><img src="img/photos/light.webp" alt=""></span><span><img src="img/photos/salt.webp" alt=""><em>0:42</em></span><span><img src="img/photos/palms.webp" alt=""></span><span><img src="img/photos/silk.webp" alt=""></span></div><p data-i="s9">สัปดาห์ที่แล้ว</p><div class="pics"><span><img src="img/photos/everest.webp" alt=""></span><span><img src="img/photos/dusk.webp" alt=""><em>1:05</em></span><span><img src="img/photos/market.webp" alt=""></span><span><img src="img/photos/burger.webp" alt=""></span><span><img src="img/photos/trees.webp" alt=""></span><span><img src="img/photos/snow.webp" alt=""></span><span><img src="img/photos/produce.webp" alt=""></span><span><img src="img/photos/tent.webp" alt=""></span></div></div></div>
-    </div>
-    <div class="phone"><div class="bar"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><b data-i="p1">บันทึก</b></div><img src="img/photos/sea.webp" alt=""><div class="knobs"><div style="--v:62%"><span data-i="p2">ความสว่าง</span><span>+12</span><i></i></div><div style="--v:74%"><span data-i="p3">ความสดของสี</span><span>+24</span><i></i></div><div style="--v:56%"><span data-i="p4">ความอุ่น</span><span>+6</span><i></i></div></div></div>
+  <div class="stage">
+    <img class="win" data-shot="pc-library" width="1600" height="1000" src="img/shots/pc-library-light-th.webp" alt="หน้าคลังภาพของ IngUn Photos บนคอมพิวเตอร์" data-alt="s1">
+    <img class="phone" data-shot="android-gallery" width="540" height="1200" src="img/shots/android-gallery-th-light.webp" alt="หน้ารูปภาพของ IngUn Photos บน Android" data-alt="s2">
   </div>
-  <p class="cap" data-i="cap">ภาพจำลองแนวทางการออกแบบ หน้าจอของแอพจริงอาจต่างจากนี้</p>
+  <p class="cap" data-i="cap">ภาพหน้าจอจากแอพรุ่นที่กำลังทดสอบ บนคอมพิวเตอร์และ Android</p>
 </div></section>
 
-<section class="band tint" id="light"><div class="in two">
+<section class="band tint" id="look"><div class="in">
+  <h2 data-i="k1">หน้าจอจริงบนคอมพิวเตอร์</h2><p class="sub" data-i="k2">เลือกดูทีละหน้าจอ เครื่องมืออยู่ด้านซ้าย ค่าที่ปรับอยู่ด้านขวา</p>
+  <div class="d-chips" id="views" role="group"></div>
+  <figure><img class="win" id="view" width="1600" height="1000" loading="lazy" alt=""><figcaption class="cap" id="viewcap" aria-live="polite"></figcaption></figure>
+  <h2 class="more" data-i="k3">และบน Android</h2>
+  <div class="phones">
+    <figure><img class="phone" data-shot="android-gallery" data-alt="q1" width="540" height="1200" loading="lazy" src="img/shots/android-gallery-th-light.webp" alt="รูปเรียงตามวัน แตะเพื่อดูเต็มจอ"><figcaption class="cap" data-i="q1">รูปเรียงตามวัน แตะเพื่อดูเต็มจอ</figcaption></figure>
+    <figure><img class="phone" data-shot="android-editor-adjust" data-alt="q2" width="540" height="1200" loading="lazy" src="img/shots/android-editor-adjust-th-light.webp" alt="ปรับแสงและสีด้วยนิ้ว"><figcaption class="cap" data-i="q2">ปรับแสงและสีด้วยนิ้ว</figcaption></figure>
+    <figure><img class="phone" data-shot="android-editor-mosaic" data-alt="q3" width="540" height="1200" loading="lazy" src="img/shots/android-editor-mosaic-th-light.webp" alt="ระบายโมเสกทับส่วนที่ไม่อยากให้เห็น"><figcaption class="cap" data-i="q3">ระบายโมเสกทับส่วนที่ไม่อยากให้เห็น</figcaption></figure>
+    <figure><img class="phone" data-shot="android-video-title" data-alt="q4" width="540" height="1200" loading="lazy" src="img/shots/android-video-title-th-light.webp" alt="ใส่ข้อความบนวิดีโอ"><figcaption class="cap" data-i="q4">ใส่ข้อความบนวิดีโอ</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="light"><div class="in two">
   <div><h2 data-i="a1">ปรับแสงและสี แล้วเทียบกับภาพเดิมได้ทันที</h2><p data-i="a2">เลื่อนเส้นบนภาพเพื่อดูก่อนและหลัง เลือกโทนสำเร็จรูป แล้วปรับต่อเองได้</p><p data-i="demo">ลองได้เลยตรงนี้ เป็นตัวอย่างบนเว็บ ไม่ใช่ตัวแอพ</p></div>
   <div class="tool" data-demo="adjust"></div>
 </div></section>
 
-<section class="band" id="crop"><div class="in two flip">
+<section class="band tint" id="crop"><div class="in two flip">
   <div><h2 data-i="c1">ตัดภาพให้พอดีกับที่จะใช้</h2><p data-i="c2">1:1 สำหรับรูปโปรไฟล์ 16:9 สำหรับปกวิดีโอ 9:16 สำหรับสตอรี่ ถ้าเส้นขอบฟ้าเอียงก็หมุนให้ตรงได้ในที่เดียวกัน</p></div>
   <div class="tool" data-demo="crop"></div>
 </div></section>
 
-<section class="band tint" id="video"><div class="in two">
+<section class="band" id="video"><div class="in two">
   <div><h2 data-i="v1">ตัดวิดีโอ เหลือแค่ช่วงที่อยากเก็บ</h2><p data-i="v2">ลากขอบสีเขียวสองข้างเพื่อเลือกจุดเริ่มและจุดจบ แล้วลองเล่นช้าหรือเร็วดู</p></div>
   <div class="tool" data-demo="trim"></div>
 </div></section>
 
-<section class="band" id="plan"><div class="in">
-  <h2 data-i="f0">สิ่งที่ตั้งใจให้มีในรุ่นแรก</h2><p class="sub" data-i="f00">แอพยังอยู่ระหว่างพัฒนา รายการนี้คือแผน เมื่อเปิดให้ดาวน์โหลด หน้านี้จะบอกว่าแต่ละระบบทำอะไรได้จริง</p>
+<section class="band tint" id="plan"><div class="in">
+  <h2 data-i="f0">IngUn Photos ทำอะไรได้บ้าง</h2><p class="sub" id="test" data-i="f00">รายการนี้มาจากแอพรุ่นที่กำลังทดสอบ และอาจเปลี่ยนก่อนเปิดให้ดาวน์โหลด</p>
   <div class="plan">
-    <div><h3 data-i="f1">จัดการรูปและวิดีโอ</h3><p data-i="f1b">ดูรูปและวิดีโอทั้งเครื่องในที่เดียว และตั้งเป็นแอพหลักสำหรับเปิดรูปได้</p></div>
-    <div><h3 data-i="f2">แต่งรูปและตัดต่อวิดีโอ</h3><p data-i="f2b">เครื่องมือครบสำหรับงานละเอียด แต่ยังแก้ไขได้ง่าย</p></div>
-    <div><h3 data-i="f3">คอมพิวเตอร์: Windows, Mac และ Linux</h3><p data-i="f3b">เครื่องมือชุดเต็ม จัดวางให้เหมาะกับจอใหญ่ เมาส์ และคีย์บอร์ด</p></div>
-    <div><h3 data-i="f4">มือถือ: Android</h3><p data-i="f4b">ใช้แทนแอพแกลเลอรีที่มากับเครื่อง แต่งรูปและตัดวิดีโอได้ด้วยนิ้ว</p></div>
-    <div><h3 data-i="f5">เบาและสบายตา</h3><p data-i="f5b">เปิดเร็ว ใช้ทรัพยากรเครื่องน้อย มีโทนมืดและสว่าง และมีหลายภาษา</p></div>
-    <div><h3 data-i="f6">อัปเดตเองได้</h3><p data-i="f6b">แอพบอกเมื่อมีรุ่นใหม่ และอัปเดตให้ในแอพ</p></div>
+    <div><h3 data-i="f1">จัดการรูปและวิดีโอ</h3><p data-i="f1b">ดูรูปตามวัน จัดอัลบั้ม ทำรายการโปรด ค้นหา และหารูปซ้ำ</p></div>
+    <div><h3 data-i="f2">แต่งรูปอย่างละเอียด</h3><p data-i="f2b">ครอบตัด ปรับแสงและสี เส้นโค้ง ฟิลเตอร์ ข้อความ สติกเกอร์ และลบจุดที่ไม่ต้องการ</p></div>
+    <div><h3 data-i="f3">ตัดต่อวิดีโอ</h3><p data-i="f3b">ต่อหลายคลิป ใส่ทรานซิชัน ข้อความ และเพลง แล้วส่งออกได้ถึง 4K</p></div>
+    <div><h3 data-i="f4">เป็นแอพหลักของเครื่องได้</h3><p data-i="f4b">ตั้งให้เปิดรูปและวิดีโอแทนแอพที่มากับเครื่อง ทำได้จากหน้าตั้งค่าของแอพ</p></div>
+    <div><h3 data-i="f5">เบาและสบายตา</h3><p data-i="f5b">มีโทนมืดและสว่าง ใช้ได้ 12 ภาษา ไฟล์ติดตั้งบน Android มีขนาดราว 2 MB</p></div>
+    <div><h3 data-i="f6">อัปเดตเองได้</h3><p data-i="f6b">แอพตรวจหารุ่นใหม่ให้ แล้วดาวน์โหลดและติดตั้งเมื่อคุณกดยืนยัน</p></div>
   </div>
+  <div class="wide" id="features"><table><thead><tr><th data-i="t2">ความสามารถ</th><th>Windows</th><th>Mac</th><th>Linux</th><th>Android</th></tr></thead><tbody id="feat"></tbody></table></div>
 </div></section>
 
-<section class="band tint" id="apps"><div class="in two flip">
-  <div><h2 data-i="w1">ส่งงานต่อให้แอพ IngUn ตัวอื่นได้</h2><p data-i="w2">วางแผนให้ IngUn Photos ทำงานร่วมกับแอพของบริษัท ไม่ต้องบันทึกไฟล์แล้วไปหาเปิดใหม่ แตะที่ชื่อเพื่อดูแต่ละแอพ</p></div>
-  <div class="tool apps"><a href="https://ingun-explorer.vercel.app"><img src="img/apps/explorer.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Explorer</b><small data-i="w3">เปิดรูปจากโฟลเดอร์มาดูและแต่งใน Photos</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-browser.vercel.app"><img src="img/apps/browser.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Browser</b><small data-i="w4">เปิดรูปจากเว็บหรือจากรายการดาวน์โหลด</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-compress.vercel.app"><img src="img/apps/compress.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Compress</b><small data-i="w5">รวมรูปหลายไฟล์แล้วบีบอัดก่อนส่ง</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-antivirus.vercel.app"><img src="img/apps/antivirus.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Antivirus</b><small data-i="w6">ตรวจไฟล์ที่ได้รับมาว่าปลอดภัยหรือไม่</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div>
+<section class="band" id="apps"><div class="in two flip">
+  <div><h2 data-i="w1">ส่งงานต่อให้แอพ IngUn ตัวอื่นได้</h2><p data-i="w2">ส่งรูปจาก IngUn Photos ไปยังแอพอื่นของบริษัทได้จากเมนูเพิ่มเติม ส่วนนี้เขียนแล้วและรอทดสอบ แตะที่ชื่อเพื่อดูแต่ละแอพ</p></div>
+  <div class="tool apps"><a href="https://ingun-explorer.vercel.app"><img src="img/apps/explorer.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Explorer</b><small data-i="w3">เปิดโฟลเดอร์ที่เก็บรูปนั้นไว้</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-browser.vercel.app"><img src="img/apps/browser.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Browser</b><small data-i="w4">เปิดรูปที่ดาวน์โหลดมาใน Photos</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-compress.vercel.app"><img src="img/apps/compress.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Compress</b><small data-i="w5">รวมรูปหลายไฟล์แล้วบีบอัดก่อนส่ง</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-antivirus.vercel.app"><img src="img/apps/antivirus.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Antivirus</b><small data-i="w6">ตรวจไฟล์ที่ได้รับมาว่าปลอดภัยหรือไม่</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a><a href="https://ingun-media.vercel.app"><img src="img/apps/media.webp" alt="" width="48" height="48" loading="lazy"><span><b>IngUn Media</b><small data-i="w7">เล่นวิดีโอที่เครื่องเปิดเองไม่ได้</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></div>
 </div></section>
 
-<section class="band" id="features" hidden><div class="in"><h2 data-i="t1">ความสามารถในรุ่นนี้</h2><table><thead><tr><th data-i="t2">ความสามารถ</th><th>Windows</th><th>Mac</th><th>Linux</th><th>Android</th></tr></thead><tbody id="feat"></tbody></table></div></section>
-
-<section class="band" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Photos</h2><p class="sub" id="dev" data-i="d2">ยังไม่เปิดให้ดาวน์โหลด รุ่นของระบบที่ใช้ได้จะแจ้งที่นี่พร้อมไฟล์ติดตั้ง</p>
+<section class="band tint" id="download"><div class="in"><h2 data-i="d1">ดาวน์โหลด IngUn Photos</h2><p class="sub" id="dev" data-i="d2">ยังไม่เปิดให้ดาวน์โหลด แอพทุกระบบกำลังทดสอบ ระหว่างนี้ดูได้ว่าเครื่องของคุณใช้ได้หรือไม่</p>
   <div class="get"><div class="card"><h3>Windows</h3><p class="meta" id="m-windows"></p><div class="dl" id="d-windows"></div><p class="meta" id="x-windows" hidden><a></a></p></div><div class="card"><h3>Mac</h3><p class="meta" id="m-mac"></p><div class="dl" id="d-mac"></div><p class="meta" id="x-mac" hidden><a></a></p></div><div class="card"><h3>Linux</h3><p class="meta" id="m-linux"></p><div class="dl" id="d-linux"></div><p class="meta" id="x-linux" hidden><a></a></p></div><div class="card"><h3>Android</h3><p class="meta" id="m-android"></p><div class="dl" id="d-android"></div><p class="meta" id="x-android" hidden><a></a></p></div></div>
   <p class="after"><a class="btn line" href="manual" data-i="d3">อ่านคู่มือระหว่างรอ</a><a class="btn line" id="sums" hidden data-i="d4">ดูค่า SHA-256 ของรุ่นนี้</a></p>
 </div></section>
-<section class="band give tint" id="donate"><div class="in"><img src="img/logo.png" alt="" width="72" height="72" loading="lazy"><p data-i="dn">กาแฟ 1 แก้วต่อเวลาให้ไปต่อ...</p><a class="btn" href="https://buymeacoffee.com/erkawit" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg><span data-i="db">Donate ผ่าน Buy Me a Coffee</span></a></div></section>
+<section class="band give" id="donate"><div class="in"><img src="img/logo.png" alt="" width="72" height="72" loading="lazy"><p data-i="dn">กาแฟ 1 แก้วต่อเวลาให้ไปต่อ...</p><a class="btn" href="https://buymeacoffee.com/erkawit" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg><span data-i="db">Donate ผ่าน Buy Me a Coffee</span></a></div></section>
 </main>
 <footer><div class="in"><p>IngUn Photos</p><a href="manual" data-i="n6">คู่มือใช้งาน</a><a href="https://ingun-soft-tech.vercel.app" data-i="co">แอพทั้งหมดของ IngUn Soft Tech</a><a id="src" hidden data-i="src">ซอร์สโค้ดบน GitHub</a><a href="#main" data-i="top">กลับขึ้นบน</a></div></footer>
 <script src="release.js"></script>

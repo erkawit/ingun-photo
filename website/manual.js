@@ -31,11 +31,16 @@ const JOBS = {
   video: `<rect x="420" y="410" width="182" height="116" rx="16"/><path d="M490 440l44 28-44 28z" fill="${INK}"/>`,
   files: `<path d="M455 395h75l40 40v105H455zM530 395v40h40"/>`,
   opens: `<rect x="415" y="410" width="120" height="116" rx="14"/><path d="M505 468h110M580 434l35 34-35 34"/>`,
+  tour: `<rect x="415" y="400" width="80" height="60" rx="10"/><rect x="527" y="400" width="80" height="60" rx="10"/><rect x="415" y="488" width="80" height="60" rx="10"/><rect x="527" y="488" width="80" height="60" rx="10"/>`,
+  touch: `<path d="M440 420v-20h142v20M511 400v136M480 536h62"/>`,
+  save: `<path d="M511 390v92m-40-38 40 40 40-40M430 500v40h162v-40"/>`,
+  film: `<rect x="415" y="405" width="90" height="56" rx="10"/><rect x="519" y="405" width="90" height="56" rx="10"/><path d="M415 502h194M415 540h110M512 480v80"/>`,
+  organise: `<path d="M511 540s-92-46-92-100a48 48 0 0 1 92-22 48 48 0 0 1 92 22c0 54-92 100-92 100z"/>`,
   help: `<path d="M475 432q0-40 38-40t38 36q0 26-38 44v18M513 528v2"/>`
 };
 const badge = id => shell(JOBS[id]);
 
-const keyText = s => device !== "mac" ? s : ({ "Ctrl+Tab": "⌃Tab", "Del": "⌘⌫", "Shift+Del": "⌥⌘⌫", "Ctrl+H": "⌘⇧.", "Alt+↑": "⌘↑" }[s] || s.replace("Ctrl+", "⌘").replace("Shift+", "⇧").replace("Alt+", "⌥"));
+const keyText = s => device !== "mac" ? s : s === "Delete" ? "⌫" : s.replace("Ctrl+", "⌘").replace("Shift+", "⇧");
 /* [[Ctrl+F]] is a key, {{Copy}} a button in the app. */
 const inline = s => s.replace(/\[\[(.+?)\]\]/g, (_, k) => `<kbd>${keyText(k)}</kbd>`).replace(/\{\{(.+?)\}\}/g, `<b class="ui">$1</b>`);
 const plain = s => { const d = new DOMParser().parseFromString(inline(s), "text/html"); d.querySelectorAll("[data-p]").forEach(e => { if (!e.dataset.p.includes(device)) e.remove() }); return d.body };
@@ -74,13 +79,14 @@ const render = (scroll = true) => {
   const text = plain(p.b); if (p.b.includes("data-p=")) body.append(dev); body.append(...text.childNodes);
   body.querySelectorAll("h2").forEach((h, i) => h.id = page.id + "/" + (i + 1));
   body.querySelectorAll(".tip,.warn").forEach(t => { const d = el("div"); d.append(...t.childNodes); t.innerHTML = cat(t.dataset.mood || (t.className === "tip" ? "wink" : "wow")); t.append(d) });
+  body.querySelectorAll("[data-shot]").forEach(f => { const c = el("figcaption", "", f.textContent), box = el("div", "fr"), i = f.classList.contains("ph") ? new Image(540, 1200) : new Image(1600, 1000); i.loading = "lazy"; i.alt = c.textContent; box.append(i); f.replaceChildren(box, c) });
   body.querySelectorAll("[data-demo]").forEach(b => { const k = b.dataset.demo, h = el("div", "h"), d = el("div"); b.className = "demo"; h.innerHTML = cat("wink"); h.append(el("span", "", L(...TITLES[k]))); b.append(h, d); DEMOS[k](d, L) });
   body.querySelectorAll("[data-cards]").forEach(c => { c.className = "cards"; c.dataset.cards.split(" ").forEach((id, i) => { const q = PAGES.find(x => x.id === id), a = el("a"), s = el("span"); a.href = "#" + id; a.style.setProperty("--k", ["var(--skysoft)", "var(--mintsoft)", "var(--greensoft)"][i % 3]); a.innerHTML = badge(id); s.append(el("b", "", T(q).t), el("small", "", T(q).s)); a.append(s); c.append(a) }) });
   const nx = el("div", "next"); [[at - 1, L("ก่อนหน้า", "Previous")], [at + 1, L("บทต่อไป", "Next")]].forEach(([i, l]) => { const q = PAGES[i] || (i > 0 && PAGES[0]); if (!q) return; const a = el("a"); a.href = "#" + q.id; a.append(el("small", "", PAGES[i] ? l : L("จบแล้ว", "The end")), document.createTextNode(PAGES[i] ? T(q).t : L("กลับหน้าแรกของคู่มือ", "Back to the first page"))); nx.append(a) }); body.append(nx);
   main.replaceChildren(...body.childNodes);
   $("skip").textContent = L("ข้ามไปเนื้อหา", "Skip to content"); $("here").textContent = L("คู่มือใช้งาน", "User guide"); $("get").textContent = L("สถานะแอพ", "App status");
   $("lang").textContent = L("English", "ไทย"); $("lang").lang = L("en", "th"); $("q").placeholder = L("ค้นหาในคู่มือ", "Search the guide"); $("q").setAttribute("aria-label", $("q").placeholder); $("menu").textContent = L("สารบัญ", "Contents");
-  themeButton(); drawNav(); if (read.size === TOTAL) party();
+  themeButton(); shots(); drawNav(); if (read.size === TOTAL) party();
   watch?.disconnect(); watch = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) done(page.id) }); watch.observe(nx);
   if (scroll) { const h = part && document.getElementById(page.id + "/" + part); h ? h.scrollIntoView() : scrollTo(0, 0) }
 };
@@ -106,9 +112,10 @@ $("q").oninput = () => { find(); open(!!$("q").value.trim()) };
 $("side").addEventListener("click", e => { if (e.target.closest("a")) { open(false); $("q").value = ""; find() } });
 addEventListener("keydown", e => { if (e.key === "Escape") open(false); if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("q").focus() } });
 const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+const shots = () => $("page").querySelectorAll("[data-shot]").forEach(f => { const i = f.querySelector("img"), s = window.SHOT(f.dataset.shot, lang, dark()); if (i.getAttribute("src") !== s) i.src = s });
 const themeButton = () => { $("theme").innerHTML = dark() ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>'; $("theme").setAttribute("aria-label", dark() ? L("ใช้โทนสว่าง", "Use the light theme") : L("ใช้โทนมืด", "Use the dark theme")) };
-$("theme").onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; store("theme", root.dataset.theme); themeButton() };
-matchMedia("(prefers-color-scheme:dark)").addEventListener("change", themeButton);
+$("theme").onclick = () => { root.dataset.theme = dark() ? "light" : "dark"; store("theme", root.dataset.theme); themeButton(); shots() };
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { themeButton(); shots() });
 $("lang").onclick = () => { lang = L("en", "th"); store("lang", lang); find(); render(false) };
 addEventListener("hashchange", () => { render(); $("page").focus({ preventScroll: true }) });
 render();
