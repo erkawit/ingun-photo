@@ -123,3 +123,18 @@ begin
     if CompareText(ParamStr(I), '/UPDATE') = 0 then
       Result := True;
 end;
+
+{ An open app keeps its files. It is asked to close first, and ended when it has not after a few seconds. }
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  Code: Integer;
+begin
+  if CurUninstallStep <> usUninstall then
+    Exit;
+  if Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM {#Exe}', '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0) then
+  begin
+    Sleep(3000);
+    Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#Exe}', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    Sleep(700);
+  end;
+end;

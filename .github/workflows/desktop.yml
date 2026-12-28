@@ -96,8 +96,9 @@ jobs:
         with: { name: windows, path: dist }
 
   macos:
-    runs-on: macos-15
-    timeout-minutes: 60
+    # The Intel ones, because those with Apple's processors are often all taken. The app is made for both.
+    runs-on: macos-15-intel
+    timeout-minutes: 100
     env:
       MACOSX_DEPLOYMENT_TARGET: "12.0"
       INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg
@@ -108,10 +109,18 @@ jobs:
         with:
           path: desktop/engine/out
           key: engine-macos-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Tools for the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        env: { HOMEBREW_NO_AUTO_UPDATE: "1", HOMEBREW_NO_INSTALL_CLEANUP: "1" }
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet meson ninja
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          command -v pkg-config || brew install -q pkgconf
+          command -v nasm || brew install -q nasm
       - name: Build the video engine
         if: steps.engine.outputs.cache-hit != 'true'
         run: |
-          brew install -q nasm meson ninja pkgconf
           desktop/engine/build.sh macos desktop/engine/out
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.engine.outputs.cache-hit != 'true'

@@ -42,6 +42,7 @@ def running():
 
 
 def shot(name):
+    # On macOS a program may only see the windows of others with the consent of a person, so there this can stay empty.
     path = str(shots / name)
     if windows:
         powershell(f"Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [System.Windows.Forms.SystemInformation]::VirtualScreen; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save('{path}')")
@@ -72,6 +73,18 @@ def install(*more):
         subprocess.run(["codesign", "--verify", "--strict", "--deep", "/Applications/IngUn Photos.app"], check=True)
     else:
         subprocess.run(["sudo", "apt-get", "install", "-qy", "--reinstall", str(setup)], check=True, stdout=subprocess.DEVNULL)
+
+
+def bars(name):
+    """How many of the six pure colours of the test video a picture of the screen has."""
+    data = subprocess.run([str(engine), "-loglevel", "error", "-i", str(shots / name), "-vf", "scale=320:200:flags=neighbor", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True, timeout=60).stdout
+    found = {}
+    for i in range(0, len(data) - 2, 3):
+        # The colours of a screen are not exact.
+        parts = [2 if v > 190 else 0 if v < 70 else 1 for v in data[i : i + 3]]
+        if 1 not in parts and len(set(parts)) == 2:
+            found[tuple(parts)] = found.get(tuple(parts), 0) + 1
+    return sum(1 for n in found.values() if n > 150)
 
 
 def give(path):
@@ -116,6 +129,10 @@ shot("picture.png")
 give(video)
 time.sleep(10)
 shot("video.png")
+before, now = bars("picture.png"), bars("video.png")
+print(f"    pure colours on the screen: {before} with the picture, {now} with the video")
+if now < 5 and not mac:
+    raise SystemExit("FAILED: the window does not show the video")
 if len(running()) != 1:
     raise SystemExit(f"FAILED: a second file started a second app: {running()}")
 print("ok: a second file opens in the same window;", running()[0])
