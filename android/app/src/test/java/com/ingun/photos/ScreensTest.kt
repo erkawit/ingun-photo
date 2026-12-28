@@ -75,6 +75,8 @@ class ScreensTest {
     @Before
     fun phone() {
         items.clear(); added.clear()
+        // Robolectric's native code has to meet buffers on this thread first, or it stops when another thread uses one.
+        Bitmap.createBitmap(2, 2, Bitmap.Config.RGB_565).copyPixelsToBuffer(java.nio.ShortBuffer.allocate(4))
         val food = setOf("burger", "market", "produce")
         File("../../website/img/photos").listFiles()!!.sorted().forEachIndexed { i, f ->
             items.add(Phone.Item(i + 1L, f, if (f.nameWithoutExtension in food) "Food" else "Travel", System.currentTimeMillis() - i / 6 * DAY))

@@ -41,6 +41,7 @@ android {
         unitTests.includeAndroidResources true
         unitTests.all {
             maxHeapSize '3g'
+            testLogging { events 'failed'; exceptionFormat 'full' }
             systemProperty 'shots', project.file('../shots/screens').path
             systemProperty 'robolectric.pixelCopyRenderMode', 'hardware'
         }
