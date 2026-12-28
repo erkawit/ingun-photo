@@ -22,41 +22,28 @@ defaults:
     shell: bash
 
 jobs:
-  # The small ffmpeg that comes with the app. It is only built again when its script changes.
-  engine:
-    strategy:
-      matrix:
-        include:
-          - { name: linux-x64, system: linux, runner: ubuntu-22.04 }
-          - { name: linux-arm64, system: linux, runner: ubuntu-22.04-arm }
-          - { name: windows, system: windows, runner: ubuntu-24.04 }
-          - { name: macos, system: macos, runner: macos-15 }
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+  # Every job builds the small ffmpeg that comes with the app, and only builds it again when its script changes.
+  # The one for Windows is made on Linux.
+  engine-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: kept
+        id: engine
         with:
-          path: engine-out
-          key: engine-${{ matrix.name }}-${{ hashFiles('desktop/engine/**') }}
-      - name: Build
-        if: steps.kept.outputs.cache-hit != 'true'
+          path: desktop/engine/out
+          key: engine-windows-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
         run: |
-          case ${{ matrix.system }} in
-            linux) sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build > /dev/null ;;
-            windows) sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build gcc-mingw-w64-x86-64 > /dev/null ;;
-            macos) brew install -q nasm meson ninja pkgconf ;;
-          esac
-          desktop/engine/build.sh ${{ matrix.system }} engine-out
+          sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build gcc-mingw-w64-x86-64 > /dev/null
+          desktop/engine/build.sh windows desktop/engine/out
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: engine-${{ matrix.name }}
-          path: engine-out
-          retention-days: 3
+        with: { name: engine-windows, path: desktop/engine/out, retention-days: 3 }
 
   windows:
-    needs: engine
+    needs: engine-windows
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -104,17 +91,23 @@ jobs:
         with: { name: windows, path: dist }
 
   macos:
-    needs: engine
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     env:
       MACOSX_DEPLOYMENT_TARGET: "12.0"
       INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with: { name: engine-macos, path: desktop/engine/out }
-      - run: chmod +x desktop/engine/out/ffmpeg
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: desktop/engine/out
+          key: engine-macos-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          brew install -q nasm meson ninja pkgconf
+          desktop/engine/build.sh macos desktop/engine/out
       - name: Unit tests
         working-directory: desktop
         run: cargo test --locked --features testing
@@ -149,8 +142,8 @@ jobs:
 
   # On Ubuntu 22.04, because a program built on an old system also runs on newer ones, but not the other way round.
   linux:
-    needs: engine
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { arch: x64, runner: ubuntu-22.04 }
@@ -161,11 +154,18 @@ jobs:
       INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
-        with: { name: "engine-linux-${{ matrix.arch }}", path: desktop/engine/out }
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: desktop/engine/out
+          key: engine-linux-${{ matrix.arch }}-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build > /dev/null
+          desktop/engine/build.sh linux desktop/engine/out
       - name: Tools
         run: |
-          chmod +x desktop/engine/out/ffmpeg
           sudo apt-get update -q
           sudo apt-get install -qy libgtk-3-dev libwebkit2gtk-4.1-dev rpm xvfb imagemagick desktop-file-utils fonts-noto-core gstreamer1.0-plugins-good gstreamer1.0-libav > /dev/null
       - name: Unit tests
