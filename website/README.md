@@ -2,13 +2,14 @@
 
 Static site, no build step. Vercel serves this folder. It follows the layout of the IngUn Explorer website.
 
-- `release.js`: version, download URLs, sizes, system versions and the per-platform feature table. While `published` is `false`, the site shows "in development", the plan for the first version, and no links.
-- `index.html`: Thai text. English text is in `EN` in `app.js`, matched by `data-i`.
-- `manual.html`, `manual.css`, `manual.js`: the user guide at `/manual`. Its words, Thai and English, are in `manual-text.js`. Until the app is published, it teaches ideas only; add app steps, button names and screenshots from the published version.
-- `demos.js`: the light, crop and trim demos on both pages. They run in the browser and are not the app.
+- `release.js`: version, download URLs, sizes, system versions and the per-platform feature table. While `published` is `false`, the site shows "in testing" and no download links.
+- `index.html`: Thai text. English text is in `EN` in `app.js`, matched by `data-i` (text) and `data-alt` (picture descriptions).
+- `manual.html`, `manual.css`, `manual.js`: the user guide at `/manual`. Its words, Thai and English, are in `manual-text.js`. Words in `{{ }}` are button names, written exactly as in the app's own text files.
+- `demos.js`: the light, crop and trim demos on both pages, which run in the browser and are not the app, and `SHOT`, which picks a screenshot by language and theme.
+- `img/shots/`: screenshots from `desktop/screenshots` (1600 px wide, `pc-*`) and `android/screenshots` (540 px wide, `android-*`), as WebP. Replace them when the apps change. If an Android picture gains a language, update `SHOT`.
 - `base.css`: font, colour tokens and the demos' styles, shared by both pages.
 
-When the app is released: fill in `release.js`, replace the drawn app at the top of `index.html` with screenshots, check the plan texts `f0` to `f6b` and `w2` to `w6`, and update the guide (`status`, `help` and the "steps will follow" notes).
+When the app is released: fill in `release.js`, turn the `"untested"` rows into what was found, check the texts that say "in testing" (`cap`, `f00`, `w2`, `d2`, and in the guide `start`, `status`, `film`, `files` and `help`), and add a chapter on installing.
 
 The app is called IngUn Photos in the text. The supplied logo reads "IngUn Photo"; `img/og.jpg` shows that logo.
 
