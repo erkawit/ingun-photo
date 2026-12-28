@@ -2,12 +2,7 @@
 
 use std::{path::Path, process::Command};
 
-/// Endings that the app offers to open, as the installers register them too.
-#[cfg(test)]
-pub const OPENS: &[&str] = &[
-    "jpg", "jpeg", "jfif", "png", "gif", "webp", "bmp", "ico", "heic", "heif", "avif", "tif", "tiff", "dng", "cr2", "cr3", "nef", "arw", "raf", "orf", "rw2", "mp4", "m4v", "mov", "mkv", "webm", "avi", "wmv", "3gp",
-];
-
+#[cfg(not(windows))]
 fn run(program: &str, args: &[&str]) -> Result<(), String> {
     let mut c = Command::new(program);
     c.args(args);
@@ -145,4 +140,17 @@ pub fn registry(key: &str, name: &str) -> Option<String> {
 pub fn curl() -> std::path::PathBuf {
     // The one of the system, not one that lies in the folder the app was started from.
     if cfg!(windows) { std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into())).join(r"System32\curl.exe") } else { "curl".into() }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_installer_offers_what_the_app_can_open() {
+        let setup = include_str!("../package/windows.iss");
+        let ends: Vec<&str> = setup.split("Rest = \"").skip(1).flat_map(|l| l.split('"').next().unwrap_or_default().split(' ')).filter(|e| !e.is_empty()).collect();
+        assert!(ends.len() > 20);
+        for end in ends {
+            assert!(crate::media::kind(format!("a.{end}").as_ref()).is_some(), "{end}");
+        }
+    }
 }
