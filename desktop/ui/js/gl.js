@@ -61,11 +61,11 @@ void main(){
  o = vec4(c, t.a);
 }`
 
-const PLACE = `uniform sampler2D src, soft, cut; uniform mat3 map; uniform vec2 size; uniform float useCut, vignette, grain, seed, ground, blurAmount, blurKind, alpha, key; uniform vec4 groundColor; uniform vec3 blurAt; uniform vec3 keyColor; uniform vec2 srcSize; uniform float blurTurn;
+const PLACE = `uniform sampler2D src, soft, cut; uniform mat3 map; uniform vec2 size; uniform float useCut, vignette, grain, seed, ground, blurAmount, blurKind, alpha, key; uniform vec4 groundColor; uniform vec3 blurAt; uniform vec3 keyColor; uniform vec2 srcSize; uniform float blurTurn; uniform vec4 box;
 vec4 taps(vec2 p, float r){ vec4 s = vec4(0.); float n = 0.; float turn = noise(gl_FragCoord.xy)*6.283; for(int i=0;i<40;i++){ float a = float(i)*2.39996+turn, q = sqrt((float(i)+.5)/40.)*r; vec4 t = textureLod(src, p+vec2(cos(a),sin(a))*q/srcSize, max(0., log2(r*.28))); float w = 1.+luma(t.rgb)*luma(t.rgb)*2.; s += t*w; n += w; } return s/n; }
 void main(){
  vec3 q = map*vec3(uv, 1.); vec2 p = q.xy/q.z;
- if(p.x < 0. || p.y < 0. || p.x > 1. || p.y > 1.){ o = vec4(0.); return; }
+ if(p.x < box.x || p.y < box.y || p.x > box.z || p.y > box.w){ o = vec4(0.); return; }
  vec4 c = texture(src, p);
  float big = max(srcSize.x, srcSize.y);
  if(blurAmount > 0.){ vec2 d = (uv-blurAt.xy)*vec2(size.x/size.y, 1.); float f = blurKind < .5 ? length(d) : abs(dot(d, vec2(-sin(blurTurn), cos(blurTurn)))); float k = smoothstep(blurAt.z, blurAt.z*1.9+.02, f); if(k > .01) c = taps(p, k*blurAmount*big*.018); }
@@ -258,10 +258,10 @@ export class Painter {
     return out
   }
   /** Brings a picture into its place, through a map from the output to the source. Without a target it goes to the screen. */
-  place(texture, srcSize, map, w, h, { cut, ground = 0, groundColor = [0, 0, 0, 1], vignette = 0, grain = 0, seed = 0, blur, alpha = 1, key, keyColor = [0, 1, 0] } = {}, target = null, blend = null) {
+  place(texture, srcSize, map, w, h, { cut, ground = 0, groundColor = [0, 0, 0, 1], vignette = 0, grain = 0, seed = 0, blur, alpha = 1, key, keyColor = [0, 1, 0], box = [0, 0, 1, 1] } = {}, target = null, blend = null) {
     const gl = this.gl
     if (blend) { gl.enable(gl.BLEND); gl.blendFuncSeparate(...{ normal: [gl.ONE, gl.ONE_MINUS_SRC_ALPHA], screen: [gl.ONE, gl.ONE_MINUS_SRC_COLOR], add: [gl.ONE, gl.ONE], multiply: [gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA] }[blend] || [gl.ONE, gl.ONE_MINUS_SRC_ALPHA], gl.ONE, gl.ONE_MINUS_SRC_ALPHA) }
-    this.run('place', PLACE, target, w, h, { src: texture, cut: cut || this.white, useCut: cut ? 1 : 0, map, size: [w, h], srcSize, ground, groundColor, vignette: vignette / 100, grain: grain / 100, seed, blurAmount: (blur?.amount || 0) / 100, blurKind: blur?.kind === 'line' ? 1 : 0, blurAt: blur ? [blur.x, blur.y, blur.size] : [.5, .5, .3], blurTurn: (blur?.turn || 0) * Math.PI / 180, alpha, key: key || 0, keyColor })
+    this.run('place', PLACE, target, w, h, { src: texture, cut: cut || this.white, useCut: cut ? 1 : 0, map, size: [w, h], srcSize, ground, groundColor, vignette: vignette / 100, grain: grain / 100, seed, blurAmount: (blur?.amount || 0) / 100, blurKind: blur?.kind === 'line' ? 1 : 0, blurAt: blur ? [blur.x, blur.y, blur.size] : [.5, .5, .3], blurTurn: (blur?.turn || 0) * Math.PI / 180, alpha, key: key || 0, keyColor, box })
     gl.disable(gl.BLEND)
   }
   change(from, to, at, kind, w, h, target) { this.run('change', CHANGE, target, w, h, { src: from, next: to, at, kind, size: [w, h] }) }

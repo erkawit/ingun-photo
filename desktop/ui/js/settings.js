@@ -42,6 +42,6 @@ function shortcuts() {
   const parts = [['library', [['Ctrl+F', 'search'], ['Ctrl+O', 'open'], ['Ctrl+A', 'chooseAll'], ['Enter', 'open'], ['Ctrl+E', 'edit'], ['F', 'like'], ['1 – 5', 'stars'], ['R', 'turnRight'], ['F2', 'rename'], ['Delete', 'delete'], ['Ctrl+C', 'copyPicture'], ['Ctrl+V', 'paste']]],
     ['viewer', [['← →', 'next'], ['Ctrl++  Ctrl+-', 'zoomIn'], ['Ctrl+1', 'actualSize'], ['F5', 'slides'], ['F11', 'full'], ['I', 'info'], ['Space', 'play'], [',  .', 'frameStep'], ['S', 'snapshot']]],
     ['photoEditor', [['Ctrl+Z', 'undo'], ['Ctrl+Y', 'redo'], ['\\', 'compare'], ['Ctrl+S', 'save'], ['[  ]', 'brushSize'], ['Delete', 'deleteLayer']]],
-    ['filmEditor', [['Space', 'play'], ['S', 'split'], ['Delete', 'delete'], ['Ctrl+D', 'duplicate'], ['← →', 'frameStep'], ['Ctrl+S', 'saveProject'], ['Ctrl+E', 'export']]]]
+    ['filmEditor', [['Space', 'play'], ['S', 'splitClip'], ['Delete', 'delete'], ['Ctrl+D', 'duplicate'], ['← →', 'frameStep'], ['Ctrl+S', 'saveProject'], ['Ctrl+E', 'export']]]]
   dialog(close => [h('h2', t('shortcuts')), h('div.grid.two', { style: 'gap:1rem 2rem;max-height:62vh;overflow:auto' }, parts.map(([name, list]) => h('div', h('h3', t(name)), list.map(([k, text]) => h('div.field', { style: 'min-height:1.8rem' }, h('span', t(text)), h('kbd', k)))))), h('div.row.end', h('button.main', { onclick: () => close() }, t('done')))], { cls: 'wide' })
 }

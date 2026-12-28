@@ -171,7 +171,7 @@ export function handles(parent, frame, get, change, end) {
     box.hidden = !l || l.kind === 'draw'
     if (box.hidden) return
     const f = frame(), [w, g] = sizeOf(l)
-    box.classList.toggle('sized', !!l.size)
+    box.classList.toggle('sized', !!l.size || l.kind === 'clip')
     box.classList.toggle('hiding', l.kind === 'hide')
     Object.assign(box.style, { left: f.left + l.x * f.w - w * f.h / 2 + 'px', top: f.top + l.y * f.h - g * f.h / 2 + 'px', width: w * f.h + 'px', height: g * f.h + 'px', transform: `rotate(${l.turn || 0}deg)` })
   }
