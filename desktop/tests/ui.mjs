@@ -33,8 +33,13 @@ const slide = (p, label, v) => p.evaluate(([l, v]) => {
   if (!e) throw new Error('no slider ' + l)
   e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }))
 }, [label, v])
+/** Presses the button that saves. The tool that drives the browser copies everything the page sends, which with a large picture takes it longer than a click may last. */
+const saves = p => p.evaluate(() => setTimeout(() => document.querySelector('.dialog button.main').click()))
 /** Answers the next dialog of the system, which a test has not. */
-const answer = (p, value) => p.route('**/api/choose', r => r.fulfill({ json: value }), { times: 1 })
+const answer = (p, value) => p.evaluate(value => {
+  const real = window.fetch
+  window.fetch = (address, about) => { if (address !== 'api/choose') return real(address, about); window.fetch = real; return Promise.resolve(Response.json(value)) }
+}, value)
 /** The colour in the middle of what the editor shows. */
 const middle = p => p.evaluate(() => { const c = document.querySelector('.stage canvas'), d = document.createElement('canvas'); d.width = d.height = 8; const x = d.getContext('2d'); x.drawImage(c, 0, 0, 8, 8); return [...x.getImageData(4, 4, 1, 1).data].slice(0, 3) })
 const pick = async (p, ...names) => { for (const n of names) { await tile(p, n).hover(); await tile(p, n).locator('.tick').click() } }
@@ -102,7 +107,7 @@ const parts = {
     await tool(11); await p.click('.chip:has-text("Instant")')
     await p.waitForTimeout(500); await p.screenshot({ path: join(shots, 'photo.jpg'), type: 'jpeg' })
     // First a copy, then the picture itself, which keeps its original.
-    await p.keyboard.press('Control+Shift+s'); await p.click('.dialog button.main'); await p.waitForSelector('.dialog', { state: 'detached', timeout: 20000 })
+    await p.keyboard.press('Control+Shift+s'); await p.waitForSelector('.dialog button.main'); await saves(p); await p.waitForSelector('.dialog', { state: 'detached', timeout: 120000 })
     await until('the copy is in the folder', () => readdirSync(folder).some(f => /edited/i.test(f)))
     const path = join(folder, 'Gradient.jpg'), old = readFileSync(path)
     await p.keyboard.press('Control+s')
@@ -136,7 +141,7 @@ const parts = {
     const saved = await film()
     await p.waitForTimeout(500); await p.screenshot({ path: join(shots, 'film.jpg'), type: 'jpeg' })
     // The smallest size, because this computer draws without a graphics card.
-    await p.keyboard.press('Control+e'); await p.selectOption('.dialog select >> nth=1', '480'); await p.click('.dialog button.main'); await toast(p, 'Finished', 150000)
+    await p.keyboard.press('Control+e'); await p.selectOption('.dialog select >> nth=1', '480'); await p.click('.dialog button.main'); await toast(p, 'Finished', 400000)
     const done = await p.evaluate(async () => (await import('./js/film.js')).openFilm.done), out = done?.path || done
     const text = about(out), long = await p.evaluate(async () => { const { openFilm } = await import('./js/film.js'), { lay } = await import('./js/film-model.js'); return lay(openFilm.now.film).total })
     const [, h, m, s] = /Duration: (\d+):(\d+):([\d.]+)/.exec(text)
@@ -168,10 +173,10 @@ const parts = {
     for (let i = 0; i < 4; i++) await p.click(`.picker button >> nth=${i}`)
     await p.click('.dialog button.main'); await p.waitForSelector('.plans'); await p.click('.plans button >> nth=2')
     await p.waitForTimeout(700); await p.screenshot({ path: join(shots, 'collage.jpg'), type: 'jpeg' })
-    await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Control+s'); await p.click('.dialog button.main'); await p.waitForSelector('.toast'); await p.keyboard.press('Escape'); await p.waitForSelector('.plans', { state: 'detached' })
+    await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('Control+s'); await p.waitForSelector('.dialog button.main'); await saves(p); await toast(p, 'Collage', 120000); await p.keyboard.press('Escape'); await p.waitForSelector('.plans', { state: 'detached' })
     await p.click('.side button:has-text("many at once")'); await p.waitForSelector('.picker button'); for (let i = 0; i < 3; i++) await p.click(`.picker button >> nth=${i}`)
     await p.click('.dialog button.main'); await p.waitForSelector('.batch'); await p.click('.panel button:has-text("Longer side")'); await p.click('text=Improve automatically'); await p.fill('.panel input[placeholder="Text on every photo"]', '© IngUn')
-    await p.click('.top button.main'); await toast(p, 'photos saved', 40000)
+    await p.click('.top button.main'); await toast(p, 'photos saved', 120000)
     check(readdirSync(join(folder, 'Edited')).length === 3, 'three photos were saved')
     await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForSelector('.batch', { state: 'detached' })
     const equal = (await api('twins')).filter(g => g.equal)
