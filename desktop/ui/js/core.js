@@ -19,10 +19,13 @@ export async function send(address, data) {
   return JSON.parse(text)
 }
 const q = encodeURIComponent
+let door = 0
 export const url = {
   thumb: (i, big) => /\.svg$/i.test(i.path) ? url.file(i.path) : `thumb?p=${q(i.path)}&m=${i.modified}${big ? '&s=640' : ''}`,
   view: (path, m = '') => `view?p=${q(path)}&m=${m}`,
   file: path => `file?p=${q(path)}`,
+  /** For videos and sounds. Each comes from the next address, because a web engine only opens a few connections to one. */
+  media: path => state.start.doors[door++ % state.start.doors.length] + url.file(path),
   still: (path, t) => `still?p=${q(path)}&t=${t}`,
   strip: (path, n, d) => `strip?p=${q(path)}&n=${n}&d=${d}`,
   peaks: path => `peaks?p=${q(path)}`,

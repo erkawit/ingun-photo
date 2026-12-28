@@ -24,7 +24,6 @@ elif mac:
 else:
     program = pathlib.Path("/usr/bin/ingun-photos")
     home = pathlib.Path.home() / ".local/share/IngUn Photos"
-engine = program.resolve().with_name("ffmpeg.exe" if windows else "ffmpeg")
 
 
 def out(*command):
@@ -82,6 +81,7 @@ def give(path):
 
 install()
 until("the app is installed", program.exists)
+engine = program.resolve().with_name("ffmpeg.exe" if windows else "ffmpeg")
 check = out(program, "--check")
 print("   ", check.replace("\n", "\n    "))
 if "IngUn Photos" not in check or "ffmpeg version" not in check:

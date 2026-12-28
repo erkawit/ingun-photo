@@ -1,6 +1,6 @@
 [package]
 name = "ingun-photos"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "IngUn Photos: looks after, edits and cuts photos and videos"
 publish = false
@@ -14,7 +14,7 @@ testing = []
 wry = "0.58"
 tao = "0.38"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
 dirs = "7"
 sha2 = "0.11"
 getrandom = { version = "0.3", features = ["std"] }

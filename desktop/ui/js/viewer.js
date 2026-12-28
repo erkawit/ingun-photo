@@ -6,16 +6,18 @@ import { lib, note } from './items.js'
 
 /** Gives a video the address of a lighter copy when the engine cannot play it itself. */
 export async function playable(video, path, tell) {
+  // Another address, but still a picture that can be read.
+  video.crossOrigin = 'anonymous'
   const wide = () => new Promise(done => { video.onloadeddata = () => done(video.videoWidth > 0); video.onerror = () => done(false); setTimeout(() => done(video.readyState > 1 && video.videoWidth > 0), 8000) })
   if (!playable.known.has(path)) {
-    video.src = url.file(path)
+    video.src = url.media(path)
     if (await wide()) return
   }
   const off = on('proxy', p => p.path === path && tell?.(p.done))
   tell?.(0)
   try {
     playable.known.set(path, playable.known.get(path) || await api('proxy', { path }))
-    video.src = url.file(playable.known.get(path))
+    video.src = url.media(playable.known.get(path))
     await wide()
   } finally { off(); tell?.(1) }
 }

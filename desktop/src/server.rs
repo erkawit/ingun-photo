@@ -16,7 +16,7 @@ use std::{
 };
 
 const UI: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/ui.rs"));
-const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src http://127.0.0.1:*; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 /// A picture of 200 megapixels.
 const LARGEST_BODY: usize = 900 << 20;
 
@@ -47,22 +47,36 @@ pub enum Answer {
     Error(u16, String),
 }
 
+/// A web engine opens at most six connections to one address, and a video that waits keeps its own. So videos and sounds
+/// come from addresses of their own, or else a film with many of them would leave none for anything else.
+const DOORS: usize = 8;
+
+fn listen(door: bool) -> u16 {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a port of this computer");
+    let port = listener.local_addr().expect("a port").port();
+    std::thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            let _ = std::thread::Builder::new().stack_size(2 << 20).spawn(move || {
+                let _ = serve(stream, port, door);
+            });
+        }
+    });
+    port
+}
+
+/// Where the page gets videos and sounds from.
+pub fn doors() -> &'static [String] {
+    static LIST: OnceLock<Vec<String>> = OnceLock::new();
+    LIST.get_or_init(|| (0..DOORS).map(|_| format!("http://127.0.0.1:{}/{}/", listen(true), address().1)).collect())
+}
+
 pub fn address() -> &'static (u16, String) {
     static ADDRESS: OnceLock<(u16, String)> = OnceLock::new();
     ADDRESS.get_or_init(|| {
-        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a port of this computer");
-        let port = listener.local_addr().expect("a port").port();
         let mut secret = [0; 16];
         getrandom::fill(&mut secret).expect("a random number");
         let token = format!("{:032x}", u128::from_ne_bytes(secret));
-        std::thread::spawn(move || {
-            for stream in listener.incoming().flatten() {
-                let _ = std::thread::Builder::new().stack_size(2 << 20).spawn(move || {
-                    let _ = serve(stream);
-                });
-            }
-        });
-        (port, token)
+        (listen(false), token)
     })
 }
 
@@ -99,9 +113,10 @@ pub fn unescape(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn serve(stream: TcpStream) -> io::Result<()> {
-    let (port, token) = address();
+fn serve(stream: TcpStream, port: u16, door: bool) -> io::Result<()> {
+    let (main, token) = address();
     let own = format!("127.0.0.1:{port}");
+    let page = format!("http://127.0.0.1:{main}");
     stream.set_nodelay(true)?;
     let mut input = BufReader::with_capacity(256 << 10, stream.try_clone()?);
     let mut output = stream;
@@ -130,8 +145,8 @@ fn serve(stream: TcpStream) -> io::Result<()> {
         }
         let (path, query) = target.split_once('?').unwrap_or((&target, ""));
         let inside = path.strip_prefix('/').and_then(|p| p.strip_prefix(token.as_str())).and_then(|p| p.strip_prefix('/'));
-        let foreign = origin.is_some_and(|o| o != format!("http://{own}"));
-        let Some(path) = inside.filter(|_| host == own && !foreign && length <= LARGEST_BODY) else {
+        let foreign = origin.is_some_and(|o| o != page);
+        let Some(path) = inside.filter(|p| host == own && !foreign && length <= LARGEST_BODY && (!door || (*p == "file" && method != "POST"))) else {
             output.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")?;
             return Ok(());
         };
@@ -228,7 +243,7 @@ pub fn kind(name: &str) -> &'static str {
 
 /// Says whether the connection can be used again.
 fn send(out: &mut TcpStream, r: &Request, answer: Answer, head: bool) -> io::Result<bool> {
-    let common = "Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nAccept-Ranges: bytes\r\n";
+    let common = format!("Referrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nAccept-Ranges: bytes\r\nAccess-Control-Allow-Origin: http://127.0.0.1:{}\r\n", address().0);
     match answer {
         Answer::Bytes(kind, data) => {
             // Thumbnails carry the time of the file in their address, so they never go out of date.
@@ -281,7 +296,11 @@ mod tests {
     use super::*;
 
     fn ask(text: &str) -> String {
-        let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, address().0)).unwrap();
+        ask_at(address().0, text)
+    }
+
+    fn ask_at(port: u16, text: &str) -> String {
+        let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
         stream.write_all(text.as_bytes()).unwrap();
         stream.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
         let (mut reply, mut n) = (vec![0; 1 << 20], 0);
@@ -298,6 +317,10 @@ mod tests {
         assert!(ask(&format!("GET /{token}/ HTTP/1.1\r\n{own}\r\n")).starts_with("HTTP/1.1 200"));
         assert!(ask(&format!("GET / HTTP/1.1\r\n{own}\r\n")).starts_with("HTTP/1.1 403"));
         assert!(ask(&format!("GET /{token}/ HTTP/1.1\r\nHost: evil.example:{port}\r\n\r\n")).starts_with("HTTP/1.1 403"));
+        let door: u16 = doors()[0].split([':', '/']).nth(4).unwrap().parse().unwrap();
+        for path in ["", "events", "api/start"] {
+            assert!(ask_at(door, &format!("GET /{token}/{path} HTTP/1.1\r\nHost: 127.0.0.1:{door}\r\n\r\n")).starts_with("HTTP/1.1 403"));
+        }
         assert!(ask(&format!("GET /{token}/ HTTP/1.1\r\n{own}Origin: https://evil.example\r\n\r\n")).starts_with("HTTP/1.1 403"));
     }
 

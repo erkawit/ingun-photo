@@ -148,6 +148,20 @@ const parts = {
     deepStrictEqual(await film(), saved)
   },
 
+  async long(open) {
+    // Many videos must not take the connections that everything else needs.
+    const heavy = join(work, 'heavy'); mkdirSync(heavy)
+    ffmpeg('-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=12,noise=alls=50:allf=t', '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '20M', '-pix_fmt', 'yuv420p', join(heavy, 'V0.mp4'))
+    for (let i = 1; i < 10; i++) copyFileSync(join(heavy, 'V0.mp4'), join(heavy, `V${i}.mp4`))
+    const { page: p } = await open({ pictures: heavy })
+    await p.evaluate(async () => { const { lib } = await import('./js/items.js'); await (await import('./js/app.js')).openFilm([...lib.by.values()]) })
+    await p.waitForSelector('.clip.main >> nth=9')
+    for (let i = 0; i < 10; i++) {
+      await p.evaluate(async at => (await import('./js/film.js')).openFilm.now.seek(at), i * 12 + 4); await p.waitForTimeout(400)
+      check(await p.evaluate(() => Promise.race([fetch('api/cache', { method: 'POST', body: '' }).then(r => r.ok), new Promise(r => setTimeout(r, 15000))])), 'the app answers with ' + (i + 1) + ' videos open')
+    }
+  },
+
   async many(open) {
     const { page: p, folder, api } = await open({ size: [1300, 820] })
     await p.click('.side button:has-text("Collage")'); await p.waitForSelector('.picker button')
@@ -209,7 +223,7 @@ const parts = {
 
 const wish = process.argv.slice(2), names = Object.keys(parts).filter(n => !wish.length || wish.includes(n))
 // The longest first.
-names.sort((a, b) => ['film', 'photo', 'many'].includes(b) - ['film', 'photo', 'many'].includes(a))
+names.sort((a, b) => ['film', 'photo', 'many', 'long'].includes(b) - ['film', 'photo', 'many', 'long'].includes(a))
 let bad = 0
 async function run() {
   for (let name; (name = names.shift());) {
