@@ -32,12 +32,12 @@ en: { t: "Welcome", h: "Hello! Let’s edit some photos together", s: "Short pag
 th: { t: "สถานะแอพ", s: "ตอนนี้ถึงไหนแล้ว และจะรู้ได้อย่างไรเมื่อพร้อม", b: `
 <h2>ตอนนี้</h2><p>รุ่นแรกสำหรับ Windows, Mac, Linux และ Android ใช้งานได้แล้วในขั้นทดสอบ แต่ยังไม่มีไฟล์ให้ดาวน์โหลด ถ้าพบไฟล์ที่ใช้ชื่อ IngUn Photos จากที่อื่นในช่วงนี้ อย่าเปิด เพราะไม่ได้มาจากเรา</p>
 <h2>เครื่องของคุณใช้ได้ไหม</h2><div class="wide"><table><tr><th>ระบบ</th><th>รุ่นต่ำสุด</th></tr><tr><td><b>Windows</b></td><td>Windows 10 รุ่น 1809 หรือ Windows 11 แบบ 64 บิต</td></tr><tr><td><b>Mac</b></td><td>macOS 12 ทั้งชิป Apple และ Intel</td></tr><tr><td><b>Linux</b></td><td>Ubuntu 22.04, Debian 12 หรือ Fedora 38 ขึ้นไป</td></tr><tr><td><b>Android</b></td><td>Android 8.0 ถังขยะใช้ได้ตั้งแต่ Android 11</td></tr></table></div>
-<h2>ส่วนที่ยังรอทดสอบ</h2><ul><li>การติดตั้งบน Mac</li><li>การใส่เพลงและอัดเสียงบน Android</li><li>การส่งไฟล์ไปยังแอพ IngUn ตัวอื่น</li></ul>
+<h2>ส่วนที่ยังรอทดสอบ</h2><ul><li>การใช้บน Mac ที่ใช้ชิป Apple ส่วนชิป Intel ทดสอบติดตั้งและเปิดใช้แล้ว</li><li>การใส่เพลงและอัดเสียงบน Android</li><li>การส่งไฟล์ไปยังแอพ IngUn ตัวอื่น</li></ul>
 <h2>เมื่อพร้อมให้ดาวน์โหลด</h2><p>ปุ่มดาวน์โหลดจะขึ้นที่<a href="/#download">หน้าดาวน์โหลด</a> และคู่มือนี้จะมีบทวิธีติดตั้ง ไฟล์รุ่นแรกยังไม่มีลายเซ็นดิจิทัล Windows และ Mac จึงจะเตือนตอนเปิดครั้งแรก ดู<a href="/#plan">ตารางความสามารถของแต่ละระบบ</a>ได้ที่หน้าเว็บ</p>` },
 en: { t: "App status", s: "How far along it is, and how you will know it is ready", b: `
 <h2>Right now</h2><p>The first version for Windows, Mac, Linux and Android works and is being tested, but there is nothing to download yet. If you come across a file called IngUn Photos somewhere else for now, do not open it. It is not from us.</p>
 <h2>Will it run on your device?</h2><div class="wide"><table><tr><th>System</th><th>Lowest version</th></tr><tr><td><b>Windows</b></td><td>Windows 10 version 1809, or Windows 11, 64-bit</td></tr><tr><td><b>Mac</b></td><td>macOS 12, with an Apple or Intel chip</td></tr><tr><td><b>Linux</b></td><td>Ubuntu 22.04, Debian 12 or Fedora 38</td></tr><tr><td><b>Android</b></td><td>Android 8.0. The trash needs Android 11</td></tr></table></div>
-<h2>Still waiting for tests</h2><ul><li>Installing on a Mac</li><li>Music and voice recording on Android</li><li>Handing files to other IngUn apps</li></ul>
+<h2>Still waiting for tests</h2><ul><li>Macs with an Apple chip. Installing and opening were tested on an Intel Mac</li><li>Music and voice recording on Android</li><li>Handing files to other IngUn apps</li></ul>
 <h2>When it is ready</h2><p>Download buttons will appear in the <a href="/#download">download section</a>, and this guide will gain a chapter on installing. The first installers carry no digital signature, so Windows and macOS will warn you the first time you open the app. The main page has <a href="/#plan">a table of what each system can do</a>.</p>` } },
 
 { id: "tour", g: "start", mood: "look",
