@@ -1,0 +1,6 @@
+/target
+/engine/out
+/dist
+/stage
+/shots
+__pycache__
