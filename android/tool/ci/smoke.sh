@@ -73,8 +73,14 @@ adb shell am force-stop $P
 adb shell am start -W -n $P/.VideoActivity -a android.intent.action.EDIT -d content://media/external/video/media/$V -t video/mp4
 shot 31-film-light 6; alive
 tap "$(w ข้อความ Text)"; shot 32-film-text-light
-adb shell input text Bee; sleep 1; tap "$(w เสร็จสิ้น Done)"; shot 33-film-title-light 3
-back; back
+adb shell input text Bee; sleep 1; tap "$(w ตกลง OK)"; shot 33-film-title-light 3
+# A look for the clip, a second copy of it, and a changeover between the two.
+Y=$(adb shell wm size | sed 's/.*x//' | tr -d '\r'); if [ "$SDK" -ge 29 ]; then Y=$((Y * 774 / 1000)); else Y=$((Y * 723 / 1000)); fi
+tap "$(w กลับ Back)"
+adb shell input tap 800 $Y; sleep 2; shot 36-film-clip-light
+tap "$(w ฟิลเตอร์ Filters)"; sleep 2; tap "$(w สดใส Vivid)"; shot 37-film-filter-light
+tap --swipe "$(w ฟิลเตอร์ Filters)"; tap "$(w ทำซ้ำ Duplicate)"; sleep 3
+tap "$(w ทรานซิชัน Transition)"; tap "$(w ซูม Zoom)"; shot 38-film-changeover-light 3
 tap "$(w ส่งออก Export)"; shot 34-export-light
 tap 480p; tap "$(w บันทึกวิดีโอ 'Save video')"
 for i in $(seq 40); do sleep 3; adb shell "find /sdcard/Movies /sdcard/DCIM /sdcard/Pictures -name 'film-*.mp4' -size +10k" | grep film- && break; if [ "$i" = 40 ]; then gone; fi; done
@@ -107,8 +113,11 @@ python3 tool/ci/releases.py 8099 dist/IngUn-Photos.apk > /dev/null 2>&1 & S=$!
 adb shell "run-as $P sh -c 'mkdir -p shared_prefs; echo \"<map><string name=\\\"updateSource\\\">http://10.0.2.2:8099</string></map>\" > shared_prefs/settings.xml'"
 adb shell am start -W -n $P/.MainActivity
 sleep 5; see 9.9.9; shot 50-update
-tap "$(w อัปเดตเลย 'Update now')" || true
-shot 51-update-progress 3; shot 52-update-install 15; alive
+tap "Update now"
+shot 51-update-progress 1
+sleep 15; see "Allow this app"; shot 52-update-allowed
+adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
+tap "Open settings"; back; shot 53-update-install 4; see "nstall"; alive
 kill $S
 ! adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep "Process: $P" || BAD=$((BAD + 1))
 exit $BAD

@@ -145,6 +145,8 @@ class VideoActivity : Screen() {
         played = film
         if (film.clips.isEmpty()) return
         val (w, h) = film.size(PREVIEW)
+        // The player does not draw a resting picture again when its surface changes, so the surface keeps its size and is only shown larger or smaller.
+        stage.surface.holder.setFixedSize(w, h)
         val p = CompositionPlayer.Builder(this).build()
         player = p
         p.addListener(object : Player.Listener {

@@ -121,7 +121,9 @@ data class Film(
     fun size(short: Int): Pair<Int, Int> {
         val c = clips.firstOrNull()
         val own = if (c == null || c.w <= 0 || c.h <= 0) 16 / 9f else if (c.quarters % 2 == 0) c.w.toFloat() / c.h else c.h.toFloat() / c.w
-        val r = (shape.ratio ?: own).coerceIn(.4f, 2.5f)
+        // 854 × 480 means 16:9 as well.
+        val near = (shape.ratio ?: own).coerceIn(.4f, 2.5f)
+        val r = listOf(16 / 9f, 9 / 16f).find { kotlin.math.abs(near / it - 1) < .005f } ?: near
         fun even(x: Float) = Math.round(x / 2) * 2
         return if (r >= 1) even(short * r) to even(short.toFloat()) else even(short.toFloat()) to even(short / r)
     }

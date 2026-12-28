@@ -6,6 +6,8 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 class CoreTest {
+    @Test fun aSmall16By9ClipMakesAFull1080pFilm() = assertEquals(1920 to 1080, Film(clips = listOf(Clip(id = 1, uri = "", photo = false, w = 854, h = 480, whole = SECOND, to = SECOND))).size(1080))
+
     private fun rgb(r: Int, g: Int, b: Int) = 255 shl 24 or (r shl 16) or (g shl 8) or b
     private fun Int.r() = this shr 16 and 255
     private fun Int.g() = this shr 8 and 255

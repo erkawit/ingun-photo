@@ -253,6 +253,8 @@ class Sheet(private val a: Activity, title: String? = null) : Dialog(a) {
             setLayout(MATCH_PARENT, MATCH_PARENT)
             setWindowAnimations(R.style.Slide)
             setDimAmount(.35f)
+            clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+            addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
             @Suppress("DEPRECATION")
             navigationBarColor = a.getColor(R.color.sheet)
             @Suppress("DEPRECATION")

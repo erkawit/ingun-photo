@@ -32,7 +32,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif last == name:
             m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", "bytes=0-"))
             a, b = int(m[1]), int(m[2] or len(data) - 1)
-            self.answer(206, data[a:b + 1], {"Content-Range": f"bytes {a}-{b}/{len(data)}"})
+            if "Range" in self.headers:
+                self.answer(206, data[a:b + 1], {"Content-Range": f"bytes {a}-{b}/{len(data)}"})
+            else:
+                self.answer(200, data)
         else:
             self.answer(404, b"")
 
