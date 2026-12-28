@@ -521,7 +521,7 @@ class VideoActivity : Screen() {
         s.pad(strip().apply { removeAllViews(); addView(sizes) }); s.pad(qualities); s.pad(kinds); s.pad(note)
         s.pad(button(getString(R.string.save_film)) {
             s.dismiss()
-            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != 0) permit(Manifest.permission.POST_NOTIFICATIONS) { write() } else write()
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) permit(Manifest.permission.POST_NOTIFICATIONS) { write() } else write()
         })
         s.show()
     }

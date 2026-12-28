@@ -16,7 +16,7 @@ class App : Application() {
         Export.channel(this)
     }
 
-    override fun onTrimMemory(level: Int) { if (level >= TRIM_MEMORY_BACKGROUND) Thumbs.trim() }
+    override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) Thumbs.trim() }
 
     companion object { lateinit var it: App; private set }
 }

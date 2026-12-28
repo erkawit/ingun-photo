@@ -168,7 +168,7 @@ object Pictures {
 
     /** Android leaves the place out unless it is asked for the file as it is. */
     fun original(c: Context, uri: Uri): Uri =
-        if (Build.VERSION.SDK_INT >= 29 && uri.authority == MediaStore.AUTHORITY && c.checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) == 0) MediaStore.setRequireOriginal(uri) else uri
+        if (Build.VERSION.SDK_INT >= 29 && uri.authority == MediaStore.AUTHORITY && c.checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) MediaStore.setRequireOriginal(uri) else uri
 
     /** Notes when, where and with what the picture was taken in the edited one too. */
     fun copyDetails(c: Context, from: ExifInterface?, to: java.io.File) {

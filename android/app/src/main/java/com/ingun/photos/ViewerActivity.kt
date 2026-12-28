@@ -345,7 +345,7 @@ class ViewerActivity : Screen() {
                 val r = runCatching<() -> Unit> {
                     if (m.video) { val b = Pictures.frame(this@ViewerActivity, uri, 0, 1080)!!; { zoom.show(b) } }
                     else {
-                        val d = if (Build.VERSION.SDK_INT >= 28 && (m.moving || m.id < 0)) moving(uri) else null
+                        val d: android.graphics.drawable.Drawable? = if (Build.VERSION.SDK_INT >= 28 && (m.moving || m.id < 0)) moving(uri) else null
                         if (d != null) { { zoom.show(d) } } else {
                             val i = Pictures.info(this@ViewerActivity, uri)
                             val b: Bitmap = Pictures.load(this@ViewerActivity, uri, screen * 3 / 2);

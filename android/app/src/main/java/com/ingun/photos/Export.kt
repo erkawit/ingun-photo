@@ -99,7 +99,7 @@ class Export : Service() {
         transformer = null
         main.removeCallbacks(tick)
         state = s
-        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE)
+        stopForeground(STOP_FOREGROUND_REMOVE)
         if (s is State.Done && listener == null) {
             val open = PendingIntent.getActivity(this, 2, Intent(this, ViewerActivity::class.java).setDataAndType(s.uri, "video/mp4"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             getSystemService(NotificationManager::class.java).notify(2, Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_film).setContentTitle(getString(R.string.film_saved)).setContentIntent(open).setAutoCancel(true).build())

@@ -537,6 +537,14 @@ class EditorActivity : Screen() {
     override fun onDestroy() { painter.shutdown(); super.onDestroy() }
 }
 
+/** The names of [FILTERS], in the same order. */
+private val FILTER_NAMES = intArrayOf(
+    R.string.filter_vivid, R.string.filter_bright, R.string.filter_warm, R.string.filter_cool, R.string.filter_portrait,
+    R.string.filter_food, R.string.filter_nature, R.string.filter_sunset, R.string.filter_film, R.string.filter_retro,
+    R.string.filter_cinema, R.string.filter_pastel, R.string.filter_matte, R.string.filter_drama, R.string.filter_night,
+    R.string.filter_mono, R.string.filter_noir, R.string.filter_silver, R.string.filter_sepia,
+)
+
 /** The filters, each shown on the picture itself. */
 fun filterStrip(a: Screen, picture: Bitmap, now: () -> String, pick: (String) -> Unit): View {
     val k = a.dp(64)
@@ -550,7 +558,7 @@ fun filterStrip(a: Screen, picture: Bitmap, now: () -> String, pick: (String) ->
     val names = ArrayList<TextView>()
     fun mark() = names.forEach { it.setTextColor(a.getColor(if (it.tag == now()) R.color.accent else R.color.ink)); it.typeface = if (it.tag == now()) Fonts.bold else Fonts.regular }
     for (f in listOf("") + FILTERS.keys) {
-        val id = if (f.isEmpty()) R.string.none else a.resources.getIdentifier("filter_$f", "string", a.packageName)
+        val id = if (f.isEmpty()) R.string.none else FILTER_NAMES[FILTERS.keys.indexOf(f)]
         val label = a.text(a.getString(id), 12f).apply { gravity = Gravity.CENTER; maxLines = 1; tag = f; setPadding(0, a.dp(4), 0, 0) }
         names.add(label)
         val image = ImageView(a).apply { clipToOutline = true; background = shape(a.getColor(R.color.raised), a.dp(10).toFloat()) }
