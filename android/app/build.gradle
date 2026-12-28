@@ -37,6 +37,15 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.includeAndroidResources true
+        unitTests.all {
+            maxHeapSize '3g'
+            systemProperty 'shots', project.file('../shots/screens').path
+            systemProperty 'robolectric.pixelCopyRenderMode', 'hardware'
+        }
+    }
+
     packaging {
         resources.excludes += ['META-INF/*.version', 'META-INF/**/LICENSE.txt', 'kotlin/**', 'DebugProbesKt.bin']
     }
@@ -52,4 +61,5 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer:$media3"
     implementation "androidx.media3:media3-transformer:$media3"
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 }
