@@ -61,9 +61,10 @@ class MainActivity : Screen() {
         grid.onPick = { bars() }
         grid.single = picks && !many
         search = searchBar()
+        val page = column(top, content.apply { layoutParams = row(MATCH_PARENT, 0, 1f) }, bottom)
         setContentView(FrameLayout(this).apply {
-            addView(column(top, content.apply { layoutParams = row(MATCH_PARENT, 0, 1f) }, bottom), box())
-            insets { room = it; top.setPadding(it.left, it.top, it.right, 0); bottom.setPadding(it.left, 0, it.right, it.bottom); content.setPadding(it.left, 0, it.right, 0) }
+            addView(page, box())
+            insets { room = it; this@MainActivity.top.setPadding(it.left, it.top, it.right, 0); this@MainActivity.bottom.setPadding(it.left, 0, it.right, it.bottom); content.setPadding(it.left, 0, it.right, 0) }
         })
         state?.let { tab = Tab.values()[it.getInt("tab")] }
         Library.listeners.add(update)
