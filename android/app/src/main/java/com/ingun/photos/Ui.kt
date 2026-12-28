@@ -253,6 +253,10 @@ class Sheet(private val a: Activity, title: String? = null) : Dialog(a) {
             setLayout(MATCH_PARENT, MATCH_PARENT)
             setWindowAnimations(R.style.Slide)
             setDimAmount(.35f)
+            @Suppress("DEPRECATION")
+            navigationBarColor = a.getColor(R.color.sheet)
+            @Suppress("DEPRECATION")
+            if (!a.night) decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         }
     }
 

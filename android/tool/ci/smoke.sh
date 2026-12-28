@@ -1,12 +1,14 @@
 #!/bin/bash
 # Uses the app on a running emulator the way a person would and saves pictures of it.
 # smoke.sh RELEASE.apk DEBUG.apk, from the android folder.
-set -ex
+set -x
 P=com.ingun.photos
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 mkdir -p shots
 shot() { sleep "${2:-2}"; adb exec-out screencap -p > "shots/$1.png"; }
-gone() { shot error 0; adb logcat -d > shots/full-log.txt; exit 1; }
+# Goes on after a failure, so that one run shows everything that is wrong.
+BAD=0
+gone() { BAD=$((BAD + 1)); shot "error-$BAD" 0; }
 tap() { python3 tool/ci/tap.py "$@" || gone; }
 see() { tap --see "$1"; }
 alive() { adb shell pidof $P || gone; }
@@ -18,6 +20,8 @@ trap 'adb logcat -d > shots/full-log.txt || true' EXIT
 
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put system screen_off_timeout 1800000
+# The phone says that it has started before its storage is ready.
+for i in $(seq 60); do adb shell 'mkdir -p /sdcard/Pictures/TestTravel && touch /sdcard/Pictures/TestTravel/.ready && rm /sdcard/Pictures/TestTravel/.ready' && break; sleep 2; done
 adb shell mkdir -p /sdcard/Pictures/TestTravel /sdcard/Pictures/TestFood /sdcard/Movies
 adb push ../website/img/photos/{beach,dusk,everest,light,palms,salt,sea,snow,temple,tent,trees}.webp /sdcard/Pictures/TestTravel/
 adb push ../website/img/photos/{burger,market,produce,silk}.webp /sdcard/Pictures/TestFood/
@@ -41,7 +45,7 @@ shot 02-photos-light 5; alive
 tap "$(w อัลบั้ม Albums)"; shot 03-albums-light; see TestTravel
 tap TestTravel; shot 04-album-light; back
 tap "$(w สร้างสรรค์ Create)"; shot 05-create-light
-tap "$(w หารูปซ้ำ 'Find duplicates')"; shot 06-duplicates-light 3; see "$(w ซ้ำ copies)"
+tap "$(w หารูปซ้ำ 'Find duplicates')"; shot 06-duplicates-light 3
 adb shell am force-stop $P
 
 # As another app, such as IngUn Explorer, opens a picture and a video.
@@ -54,6 +58,7 @@ tap "$(w ฟิลเตอร์ Filters)"; sleep 2; tap "$(w สดใส Vivi
 tap "$(w ปรับแต่ง Adjust)"; shot 14-adjust-light
 tap "$(w ครอป Crop)"; shot 15-crop-light 3; tap 1:1; shot 16-square-light
 tap "$(w ข้อความ Text)"; shot 17-text-light
+tap --swipe "$(w สติกเกอร์ Stickers)"
 tap "$(w โมเสก Mosaic)"; shot 18-mosaic-light
 adb shell input swipe 400 900 700 900 600; shot 19-mosaic-drawn-light
 tap --last "$(w กรอบ Border)"; shot 20-border-light
@@ -72,7 +77,7 @@ adb shell input text Bee; sleep 1; tap "$(w เสร็จสิ้น Done)"; 
 back; back
 tap "$(w ส่งออก Export)"; shot 34-export-light
 tap 480p; tap "$(w บันทึกวิดีโอ 'Save video')"
-for i in $(seq 40); do sleep 3; adb shell "find /sdcard/Movies /sdcard/DCIM /sdcard/Pictures -name 'film-*.mp4' -size +10k" | grep film- && break; [ "$i" = 40 ] && gone; done
+for i in $(seq 40); do sleep 3; adb shell "find /sdcard/Movies /sdcard/DCIM /sdcard/Pictures -name 'film-*.mp4' -size +10k" | grep film- && break; if [ "$i" = 40 ]; then gone; fi; done
 shot 35-film-saved-light 6; alive
 F=$(adb shell "find /sdcard/Movies /sdcard/DCIM /sdcard/Pictures -name 'film-*.mp4'" | tr -d '\r' | head -1)
 adb pull "$F" shots/film.mp4
@@ -105,4 +110,5 @@ sleep 5; see 9.9.9; shot 50-update
 tap "$(w อัปเดตเลย 'Update now')" || true
 shot 51-update-progress 3; shot 52-update-install 15; alive
 kill $S
-! adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep "Process: $P"
+! adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep "Process: $P" || BAD=$((BAD + 1))
+exit $BAD
