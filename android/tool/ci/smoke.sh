@@ -48,11 +48,12 @@ tap "$(w สร้างสรรค์ Create)"; shot 05-create-light
 tap "$(w หารูปซ้ำ 'Find duplicates')"; shot 06-duplicates-light 3
 adb shell am force-stop $P
 
-# A favorite, and the trash. From Android 11 on, the phone itself asks before each.
+# A favorite, and the trash. From Android 11 on, the phone itself asks before the trash,
+# but Android 12 and later let an app that may read the pictures mark favorites without asking.
 N=$(id_of images snow)
 adb shell am start -W -a android.intent.action.VIEW -d content://media/external/images/media/$N -t image/webp -p $P; sleep 3
-tap "$(w เพิ่มในรายการโปรด 'Add to favorites')"; [ "$SDK" -ge 30 ] && { shot 07-favorite-asks 1; tap Allow; }
-see "$(w นำออกจากรายการโปรด 'Remove from favorites')"
+tap "$(w เพิ่มในรายการโปรด 'Add to favorites')"
+see "$(w นำออกจากรายการโปรด 'Remove from favorites')"; shot 07-favorite 0
 tap "$(w ลบ Delete)"; shot 08-delete-asks 1; tap --last "$([ "$SDK" -ge 30 ] && echo Allow || echo Delete)"; sleep 2
 [ -z "$(id_of images snow)" ] || gone
 adb shell am force-stop $P
@@ -115,7 +116,10 @@ if [ "$SDK" -ge 29 ]; then
 fi
 
 # An update from inside the app. Only the debug build can be told where to look.
+adb shell am force-stop $P
 adb uninstall $P
+# Android clears away the old app's window a second later, and would stop the new app with it.
+sleep 5
 adb install -r "$2"
 mkdir -p dist && cp "$2" dist/IngUn-Photos.apk
 python3 tool/ci/releases.py 8099 dist/IngUn-Photos.apk > /dev/null 2>&1 & S=$!
