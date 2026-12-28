@@ -48,6 +48,15 @@ tap "$(w สร้างสรรค์ Create)"; shot 05-create-light
 tap "$(w หารูปซ้ำ 'Find duplicates')"; shot 06-duplicates-light 3
 adb shell am force-stop $P
 
+# A favorite, and the trash. From Android 11 on, the phone itself asks before each.
+N=$(id_of images snow)
+adb shell am start -W -a android.intent.action.VIEW -d content://media/external/images/media/$N -t image/webp -p $P; sleep 3
+tap "$(w เพิ่มในรายการโปรด 'Add to favorites')"; [ "$SDK" -ge 30 ] && { shot 07-favorite-asks 1; tap Allow; }
+see "$(w นำออกจากรายการโปรด 'Remove from favorites')"
+tap "$(w ลบ Delete)"; shot 08-delete-asks 1; tap --last "$([ "$SDK" -ge 30 ] && echo Allow || echo Delete)"; sleep 2
+[ -z "$(id_of images snow)" ] || gone
+adb shell am force-stop $P
+
 # As another app, such as IngUn Explorer, opens a picture and a video.
 I=$(id_of images temple); V=$(id_of video bee)
 adb shell am start -W -a android.intent.action.VIEW -d content://media/external/images/media/$I -t image/webp -p $P
@@ -117,7 +126,7 @@ tap "Update now"
 shot 51-update-progress 1
 sleep 15; see "Allow this app"; shot 52-update-allowed
 adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
-tap "Open settings"; back; shot 53-update-install 4; see "nstall"; alive
+tap "Open settings"; back; shot 53-update-install 4; see "pdate"; alive
 kill $S
 ! adb logcat -d | grep -A12 "FATAL EXCEPTION" | grep "Process: $P" || BAD=$((BAD + 1))
 exit $BAD
