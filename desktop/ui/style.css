@@ -39,7 +39,7 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;m
 button:hover{background:var(--high)}button:disabled{opacity:.42;pointer-events:none}
 button.main{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:600}button.main:hover{filter:brightness(1.1)}
 button.danger{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}[data-theme=dark] button.danger{color:#300}
-button.only{padding:0;width:2.3rem;flex:none;border-color:transparent;background:none}button.only:hover{background:var(--high)}
+button.only{padding:0;width:2.3rem;flex:none;border-color:transparent;background:none}button.only:hover{background:var(--high)}button.only[aria-pressed=true]{background:var(--sel);color:var(--ac)}
 button.tiny{width:1.7rem;min-height:1.7rem}button.tiny svg{width:16px;height:16px}
 button.liked{color:var(--like)}button.liked svg{fill:currentColor}
 button.link{all:unset;color:var(--ac);text-decoration:underline;font-size:.93rem}
@@ -99,6 +99,8 @@ kbd{font:inherit;font-size:.86rem;color:var(--soft)}
 .editor .stage{position:relative;flex:1;overflow:hidden;background:var(--stage);touch-action:none}.editor .stage>canvas,.editor .stage>svg{position:absolute}
 .see{background:repeating-conic-gradient(var(--check) 0 25%,var(--surface) 0 50%) 0 0/20px 20px}
 .rail{width:5.6rem;flex:none;display:flex;flex-direction:column;gap:2px;padding:.3rem .35rem;overflow:hidden auto}.rail button{flex-direction:column;gap:.2rem;min-height:3.5rem;padding:.3rem .1rem;border:0;background:none;font-size:.86rem;line-height:1.15;white-space:normal;flex:none}.rail button:hover{background:var(--high)}.rail [aria-pressed=true]{background:var(--sel);font-weight:600}.rail [aria-pressed=true] svg{color:var(--ac)}
+.panel .seg button{padding:.25rem .35rem;white-space:normal;line-height:1.15}
+.panel .grid button{white-space:normal;line-height:1.15}
 .panel{width:310px;flex:none;overflow:hidden auto;background:var(--surface);border-left:1px solid var(--line);padding:.9rem 1rem 1.5rem;display:flex;flex-direction:column;gap:.7rem}.panel>*{flex:none}
 .panel h2{display:flex;justify-content:space-between;align-items:center;min-height:2.3rem}
 .slider{display:grid;grid-template-columns:1fr auto;gap:0 .5rem;font-size:.96rem}.slider input{grid-column:1/-1}.slider output{color:var(--soft);font-variant-numeric:tabular-nums}

@@ -148,7 +148,13 @@ fn window() {
             true
         });
     #[cfg(not(target_os = "linux"))]
-    let view = view.build(&window).expect("the web engine of the system");
+    let view = match view.build(&window) {
+        Ok(view) => view,
+        Err(e) => {
+            no_engine(&e.to_string());
+            return;
+        }
+    };
     #[cfg(target_os = "linux")]
     let view = {
         use tao::platform::unix::WindowExtUnix;
@@ -224,6 +230,20 @@ fn window() {
             _ => {}
         }
     });
+}
+
+/// Some copies of Windows 10 come without the web engine that this app and many others show their windows with.
+#[cfg(not(target_os = "linux"))]
+fn no_engine(why: &str) {
+    if cfg!(windows) {
+        rfd::MessageDialog::new()
+            .set_title(NAME)
+            .set_description("Microsoft Edge WebView2 is missing. Its page opens now. Choose \"Evergreen Bootstrapper\", install it and start IngUn Photos again.\n\nเครื่องนี้ยังไม่มี Microsoft Edge WebView2 หน้าดาวน์โหลดจะเปิดขึ้น เลือก \"Evergreen Bootstrapper\" ติดตั้งแล้วเปิด IngUn Photos อีกครั้ง")
+            .show();
+        let _ = system::open("https://developer.microsoft.com/microsoft-edge/webview2/#download");
+    } else {
+        rfd::MessageDialog::new().set_title(NAME).set_description(why).show();
+    }
 }
 
 fn choose(window: &tao::window::Window, q: &Value, answer: mpsc::Sender<Value>) {

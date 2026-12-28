@@ -123,7 +123,7 @@ export function openViewer(items, at, onleave) {
     loud.value = v.volume; loud.style.setProperty('--b', v.volume * 100 + '%')
     foot.replaceChildren(play, time, bar, button('volume-2', t('mute'), e => { v.muted = !v.muted; e.currentTarget.replaceChildren(icon(v.muted ? 'volume-x' : 'volume-2')) }, { only: true, key: 'M' }), loud,
       button('gauge', t('speed'), e => menu(e.currentTarget, [.25, .5, 1, 1.25, 1.5, 2].map(r => ({ text: r + '×', on: v.playbackRate === r, run: () => { v.playbackRate = r } }))), { only: true }),
-      button('repeat', t('loop'), e => { v.loop = !v.loop; saveSettings({ loop: v.loop }); e.currentTarget.classList.toggle('liked', v.loop) }, { only: true, cls: v.loop ? 'liked' : '' }),
+      button('repeat', t('loop'), e => { v.loop = !v.loop; saveSettings({ loop: v.loop }); e.currentTarget.setAttribute('aria-pressed', String(v.loop)) }, { only: true, 'aria-pressed': String(!!v.loop) }),
       button('camera', t('snapshot'), snapshot, { only: true, key: 'S' }))
   }
   const toggle = () => media.paused ? media.play() : media.pause()
