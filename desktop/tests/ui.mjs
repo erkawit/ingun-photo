@@ -38,7 +38,7 @@ const saves = p => p.evaluate(() => setTimeout(() => document.querySelector('.di
 /** Answers the next dialog of the system, which a test has not. */
 const answer = (p, value) => p.evaluate(value => {
   const real = window.fetch
-  window.fetch = (address, about) => { if (address !== 'api/choose') return real(address, about); window.fetch = real; return Promise.resolve(Response.json(value)) }
+  window.fetch = (address, about) => { if (!address.endsWith('api/choose')) return real(address, about); window.fetch = real; return Promise.resolve(Response.json(value)) }
 }, value)
 /** The colour in the middle of what the editor shows. */
 const middle = p => p.evaluate(() => { const c = document.querySelector('.stage canvas'), d = document.createElement('canvas'); d.width = d.height = 8; const x = d.getContext('2d'); x.drawImage(c, 0, 0, 8, 8); return [...x.getImageData(4, 4, 1, 1).data].slice(0, 3) })
@@ -165,6 +165,18 @@ const parts = {
       await p.evaluate(async at => (await import('./js/film.js')).openFilm.now.seek(at), i * 12 + 4); await p.waitForTimeout(400)
       check(await p.evaluate(() => Promise.race([fetch('api/cache', { method: 'POST', body: '' }).then(r => r.ok), new Promise(r => setTimeout(r, 15000))])), 'the app answers with ' + (i + 1) + ' videos open')
     }
+  },
+
+  async busy(open) {
+    if (process.platform === 'win32') return
+    // Thumbnails that take long must not hold up what the person does. Here the engine needs three seconds for each.
+    const slow = join(work, 'slow'); writeFileSync(slow, `#!/bin/sh\nsleep 3\nexec "${engine}" "$@"\n`); chmodSync(slow, 0o755)
+    const { page: p, folder } = await open({ env: { INGUN_ENGINE: slow } })
+    await p.evaluate(folder => { for (let i = 0; i < 24; i++) new Image().src = `still?p=${encodeURIComponent(folder + '/One.mp4')}&t=${i / 10}` }, folder)
+    await p.waitForTimeout(300)
+    const from = Date.now()
+    await p.evaluate(async folder => (await import('./js/core.js')).api('rename', { path: folder + '/Card.jpg', name: 'Moved.jpg' }), folder)
+    check(Date.now() - from < 2000 && existsSync(join(folder, 'Moved.jpg')), 'a file is renamed at once, not after ' + (Date.now() - from) + ' ms')
   },
 
   async many(open) {

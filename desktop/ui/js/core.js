@@ -6,14 +6,16 @@ export const state = { settings: {}, start: null }
 export const mac = /Mac/.test(navigator.platform)
 
 // ---- The program ----
+/** Calls have an address of their own, so that they never wait for thumbnails. */
+const calls = () => state.start?.calls || ''
 export async function api(name, body) {
-  const r = await fetch('api/' + name, { method: 'POST', body: body === undefined ? '' : JSON.stringify(body) })
+  const r = await fetch(calls() + 'api/' + name, { method: 'POST', body: body === undefined ? '' : JSON.stringify(body) })
   const text = await r.text()
   if (!r.ok) throw new Error(text)
   return JSON.parse(text)
 }
 export async function send(address, data) {
-  const r = await fetch(address, { method: 'POST', body: data })
+  const r = await fetch(calls() + address, { method: 'POST', body: data })
   const text = await r.text()
   if (!r.ok) throw new Error(text)
   return JSON.parse(text)
@@ -25,7 +27,8 @@ export const url = {
   view: (path, m = '') => `view?p=${q(path)}&m=${m}`,
   file: path => `file?p=${q(path)}`,
   /** For videos and sounds. Each comes from the next address, because a web engine only opens a few connections to one. */
-  media: path => state.start.doors[door++ % state.start.doors.length] + url.file(path),
+  media: path => url.next(url.file(path)),
+  next: address => state.start.doors[door++ % state.start.doors.length] + address,
   still: (path, t) => `still?p=${q(path)}&t=${t}`,
   strip: (path, n, d) => `strip?p=${q(path)}&n=${n}&d=${d}`,
   peaks: path => `peaks?p=${q(path)}`,

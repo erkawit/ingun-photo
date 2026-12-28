@@ -88,7 +88,7 @@ class Frames {
     this.w = Math.max(2, Math.round(c.w * f)); this.h = Math.max(2, Math.round(c.h * f))
     this.size = this.w * this.h * 4
     this.stop = new AbortController()
-    this.address = `frames?p=${encodeURIComponent(c.path)}&start=${c.start}&length=${c.length}&speed=${c.speed}&fps=${fps}&w=${this.w}&h=${this.h}`
+    this.address = url.next(`frames?p=${encodeURIComponent(c.path)}&start=${c.start}&length=${c.length}&speed=${c.speed}&fps=${fps}&w=${this.w}&h=${this.h}`)
     this.frame = new Uint8Array(this.size)
     this.at = -1
     this.rest = null

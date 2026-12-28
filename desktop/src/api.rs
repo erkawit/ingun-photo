@@ -40,7 +40,7 @@ pub fn call(name: &str, q: &Value) -> Result<Value, String> {
             let locale = system_language();
             Ok(json!({
                 "version": update::VERSION, "system": std::env::consts::OS, "language": locale, "settings": files::load::<Value>("settings.json"),
-                "library": library::all(), "companions": companions::ready(), "doors": server::doors(), "given": given(&wish), "engine": video::version().is_some(),
+                "library": library::all(), "companions": companions::ready(), "doors": server::doors(), "calls": server::calls(), "given": given(&wish), "engine": video::version().is_some(),
                 "pictures": dirs::picture_dir().or_else(dirs::home_dir), "videos": dirs::video_dir().or_else(dirs::home_dir),
                 "presets": files::load::<Value>("presets.json"),
             }))

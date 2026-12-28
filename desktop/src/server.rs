@@ -16,7 +16,7 @@ use std::{
 };
 
 const UI: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/ui.rs"));
-const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src http://127.0.0.1:*; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src http://127.0.0.1:*; font-src 'self'; connect-src 'self' http://127.0.0.1:*; base-uri 'none'; form-action 'none'";
 /// A picture of 200 megapixels.
 const LARGEST_BODY: usize = 900 << 20;
 
@@ -47,11 +47,21 @@ pub enum Answer {
     Error(u16, String),
 }
 
-/// A web engine opens at most six connections to one address, and a video that waits keeps its own. So videos and sounds
-/// come from addresses of their own, or else a film with many of them would leave none for anything else.
-const DOORS: usize = 8;
+/// A web engine opens at most six connections to one address. A video that waits keeps its own, and so do thumbnails that
+/// are still being made. So there are several addresses, and nothing has to wait for something of another kind.
+#[derive(Clone, Copy, PartialEq)]
+enum Door {
+    /// The page itself, pictures and news.
+    Page,
+    /// Videos and sounds, also as single frames for the export.
+    Media,
+    /// What the person does.
+    Calls,
+}
 
-fn listen(door: bool) -> u16 {
+const MEDIA: usize = 8;
+
+fn listen(door: Door) -> u16 {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("a port of this computer");
     let port = listener.local_addr().expect("a port").port();
     std::thread::spawn(move || {
@@ -67,7 +77,13 @@ fn listen(door: bool) -> u16 {
 /// Where the page gets videos and sounds from.
 pub fn doors() -> &'static [String] {
     static LIST: OnceLock<Vec<String>> = OnceLock::new();
-    LIST.get_or_init(|| (0..DOORS).map(|_| format!("http://127.0.0.1:{}/{}/", listen(true), address().1)).collect())
+    LIST.get_or_init(|| (0..MEDIA).map(|_| format!("http://127.0.0.1:{}/{}/", listen(Door::Media), address().1)).collect())
+}
+
+/// Where the page sends its calls to.
+pub fn calls() -> &'static str {
+    static ONE: OnceLock<String> = OnceLock::new();
+    ONE.get_or_init(|| format!("http://127.0.0.1:{}/{}/", listen(Door::Calls), address().1))
 }
 
 pub fn address() -> &'static (u16, String) {
@@ -76,7 +92,7 @@ pub fn address() -> &'static (u16, String) {
         let mut secret = [0; 16];
         getrandom::fill(&mut secret).expect("a random number");
         let token = format!("{:032x}", u128::from_ne_bytes(secret));
-        (listen(false), token)
+        (listen(Door::Page), token)
     })
 }
 
@@ -113,7 +129,7 @@ pub fn unescape(text: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn serve(stream: TcpStream, port: u16, door: bool) -> io::Result<()> {
+fn serve(stream: TcpStream, port: u16, door: Door) -> io::Result<()> {
     let (main, token) = address();
     let own = format!("127.0.0.1:{port}");
     let page = format!("http://127.0.0.1:{main}");
@@ -145,8 +161,13 @@ fn serve(stream: TcpStream, port: u16, door: bool) -> io::Result<()> {
         }
         let (path, query) = target.split_once('?').unwrap_or((&target, ""));
         let inside = path.strip_prefix('/').and_then(|p| p.strip_prefix(token.as_str())).and_then(|p| p.strip_prefix('/'));
-        let foreign = origin.is_some_and(|o| o != page);
-        let Some(path) = inside.filter(|p| host == own && !foreign && length <= LARGEST_BODY && (!door || (*p == "file" && method != "POST"))) else {
+        let foreign = origin.as_ref().is_some_and(|o| *o != page);
+        let fits = |p: &str| match door {
+            Door::Page => true,
+            Door::Media => matches!(p, "file" | "frames") && method != "POST",
+            Door::Calls => method == "POST" && origin.is_some(),
+        };
+        let Some(path) = inside.filter(|p| host == own && !foreign && length <= LARGEST_BODY && fits(p)) else {
             output.write_all(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")?;
             return Ok(());
         };
@@ -321,6 +342,10 @@ mod tests {
         for path in ["", "events", "api/start"] {
             assert!(ask_at(door, &format!("GET /{token}/{path} HTTP/1.1\r\nHost: 127.0.0.1:{door}\r\n\r\n")).starts_with("HTTP/1.1 403"));
         }
+        let calls: u16 = calls().split([':', '/']).nth(4).unwrap().parse().unwrap();
+        let call = |origin: &str| ask_at(calls, &format!("POST /{token}/api/companions HTTP/1.1\r\nHost: 127.0.0.1:{calls}\r\n{origin}Content-Length: 0\r\n\r\n"));
+        assert!(call(&format!("Origin: http://127.0.0.1:{port}\r\n")).starts_with("HTTP/1.1 200"));
+        assert!(call("").starts_with("HTTP/1.1 403") && call("Origin: https://evil.example\r\n").starts_with("HTTP/1.1 403"));
         assert!(ask(&format!("GET /{token}/ HTTP/1.1\r\n{own}Origin: https://evil.example\r\n\r\n")).starts_with("HTTP/1.1 403"));
     }
 
