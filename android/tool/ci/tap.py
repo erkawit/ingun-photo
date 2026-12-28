@@ -27,7 +27,7 @@ def find(want, last=False):
         for node in reversed(nodes) if last else nodes:
             text = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
             box = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node)
-            if want in text and box:
+            if want.lower() in text.lower() and box:
                 l, t, r, b = map(int, box.groups())
                 return str((l + r) // 2), str((t + b) // 2), str(r - 90)
         time.sleep(1)

@@ -123,7 +123,7 @@ abstract class Screen : Activity() {
 /** Calls [f] with the space that the system's bars, a notch and the keyboard take. */
 fun View.insets(f: (Rect) -> Unit) {
     setOnApplyWindowInsetsListener { _, i ->
-        f(if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()).let { Rect(it.left, it.top, it.right, it.bottom) }
+        f(if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).let { Rect(it.left, it.top, it.right, it.bottom) }
         else @Suppress("DEPRECATION") Rect(i.systemWindowInsetLeft, i.systemWindowInsetTop, i.systemWindowInsetRight, i.systemWindowInsetBottom))
         i
     }
@@ -255,10 +255,13 @@ class Sheet(private val a: Activity, title: String? = null) : Dialog(a) {
             setDimAmount(.35f)
             clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
             addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+            // The sheet itself goes on below the navigation bar.
             @Suppress("DEPRECATION")
-            navigationBarColor = a.getColor(R.color.sheet)
+            decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                (if (a.night) 0 else View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
             @Suppress("DEPRECATION")
-            if (!a.night) decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            if (Build.VERSION.SDK_INT < 35) { statusBarColor = 0; navigationBarColor = 0 }
+            if (Build.VERSION.SDK_INT >= 29) isNavigationBarContrastEnforced = false
         }
     }
 

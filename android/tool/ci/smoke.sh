@@ -79,7 +79,7 @@ Y=$(adb shell wm size | sed 's/.*x//' | tr -d '\r'); if [ "$SDK" -ge 29 ]; then 
 tap "$(w กลับ Back)"
 adb shell input tap 800 $Y; sleep 2; shot 36-film-clip-light
 tap "$(w ฟิลเตอร์ Filters)"; sleep 2; tap "$(w สดใส Vivid)"; shot 37-film-filter-light
-tap --swipe "$(w ฟิลเตอร์ Filters)"; tap "$(w ทำซ้ำ Duplicate)"; sleep 3
+tap --swipe "$(w ฟิลเตอร์ Filters)"; tap "$(w ทำสำเนา Duplicate)"; sleep 3
 tap "$(w ทรานซิชัน Transition)"; tap "$(w ซูม Zoom)"; shot 38-film-changeover-light 3
 tap "$(w ส่งออก Export)"; shot 34-export-light
 tap 480p; tap "$(w บันทึกวิดีโอ 'Save video')"

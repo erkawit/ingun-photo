@@ -63,7 +63,7 @@
     <string name="details">รายละเอียด</string>
     <string name="done">เสร็จสิ้น</string>
     <string name="draw">วาด</string>
-    <string name="duplicate">ทำซ้ำ</string>
+    <string name="duplicate">ทำสำเนา</string>
     <string name="duplicates">หารูปซ้ำ</string>
     <string name="duplicates_found">พบไฟล์ซ้ำ %1$d ไฟล์ รวม %2$s ไฟล์เก่าสุดของแต่ละชุดไม่ได้แสดงในรายการ</string>
     <string name="duplicates_text">ไฟล์ที่เนื้อหาเหมือนกันทุกประการ</string>
@@ -210,7 +210,7 @@
     <string name="quality_normal">ปกติ</string>
     <string name="rectangle">สี่เหลี่ยม</string>
     <string name="red">แดง</string>
-    <string name="redo">ทำซ้ำอีกครั้ง</string>
+    <string name="redo">ทำซ้ำ</string>
     <string name="rename">เปลี่ยนชื่อ</string>
     <string name="replace">บันทึกทับต้นฉบับ</string>
     <string name="replace_text">รูปเดิมจะกู้คืนไม่ได้</string>
