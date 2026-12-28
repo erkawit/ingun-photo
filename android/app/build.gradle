@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ingun.photos'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.ingun.photos'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // tool/sign_apk.sh signs what is given out. This signature is for trying the app on one machine.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    androidResources {
+        generateLocaleConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources.excludes += ['META-INF/*.version', 'META-INF/**/LICENSE.txt', 'kotlin/**', 'DebugProbesKt.bin']
+    }
+}
+
+dependencies {
+    def media3 = '1.11.2'
+    implementation 'androidx.annotation:annotation:1.9.1'
+    implementation 'androidx.exifinterface:exifinterface:1.4.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation "androidx.media3:media3-common:$media3"
+    implementation "androidx.media3:media3-effect:$media3"
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    implementation "androidx.media3:media3-transformer:$media3"
+    testImplementation 'junit:junit:4.13.2'
+}

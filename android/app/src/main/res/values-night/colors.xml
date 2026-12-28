@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#4FD3A5</color>
+    <color name="accent_soft">#12392F</color>
+    <color name="back">#0B0E1C</color>
+    <color name="bar">#0F1326</color>
+    <color name="faint">#9AA3BF</color>
+    <color name="handle">#5B6482</color>
+    <color name="heart">#FF6B8B</color>
+    <color name="ink">#EEF1FA</color>
+    <color name="line">#262D47</color>
+    <color name="on_accent">#04241A</color>
+    <color name="press">#33FFFFFF</color>
+    <color name="raised">#1A2038</color>
+    <color name="sheet">#151A2E</color>
+    <color name="sound">#2D7BE0</color>
+    <color name="title">#B45A10</color>
+    <color name="veil">#CC0B0E1C</color>
+    <color name="viewer">#0B0E1C</color>
+</resources>
