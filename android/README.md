@@ -21,4 +21,4 @@ A gallery, photo editor and video editor that can take the place of the phone's 
 1. Set `versionCode` and `versionName` in `app/build.gradle`, and describe the version in `CHANGELOG.md` and `CHANGELOG.th.md`.
 2. Publish a release on GitHub with the tag `vX.Y.Z`. The `Android` workflow attaches `IngUn-Photos.apk` and its checksum.
 
-The workflow signs the app with the repository secret `INGUN_SIGNING_KEY`, the key that also signs IngUn Explorer. `signing/cert.pem` is its public certificate. Every version has to be signed with the same key, or phones refuse the update.
+The workflow signs the app with the repository secret `INGUN_SIGNING_KEY`, a key that belongs to IngUn Photos alone. GitHub never shows a secret again, so keep a copy of the key in a safe place. `signing/cert.pem` is its public certificate. For a new key, `tool/sign_apk.sh` prints the certificate to commit. Every version has to be signed with the same key, or phones refuse the update.
