@@ -26,6 +26,11 @@ export async function start({ pictures, settings = {}, size = [1360, 860], scale
   const errors = []
   page.on('console', m => m.type() === 'error' && errors.push(m.text()))
   page.on('pageerror', e => errors.push(e.stack || e.message))
+  // A message goes away after five seconds, which a busy machine can take to look. So the page keeps what they said.
+  await page.addInitScript(() => {
+    window.messages = []
+    new MutationObserver(all => { for (const m of all) if (m.target.id === 'toasts') for (const n of m.addedNodes) messages.push(n.textContent) }).observe(document, { childList: true, subtree: true })
+  })
   await page.goto(address)
   await page.waitForSelector('.side')
   return { page, api, folder, home, errors, root, address, async stop() { await browser.close(); const gone = new Promise(r => app.once('exit', r)); app.stdin.end(); await gone; rmSync(root, { recursive: true, force: true }) } }

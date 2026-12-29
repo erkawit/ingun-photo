@@ -27,7 +27,8 @@ const until = async (what, test, seconds = 20) => { for (let i = 0; i < seconds 
 /** What the engine says about a file. */
 const about = path => { try { execFileSync(engine, ['-hide_banner', '-i', path], { stdio: 'pipe' }) } catch (e) { return String(e.stderr) } }
 const tile = (p, name) => p.locator(`.tile[title="${name}"]`)
-const toast = (p, text, timeout = 20000) => p.waitForSelector(`.toast:has-text("${text}")`, { timeout })
+/** Waits for a message, also one that has gone again, and forgets it and those before it. */
+const toast = (p, text, timeout = 20000) => p.waitForFunction(text => { const n = messages.findIndex(m => m.includes(text)); return n >= 0 && messages.splice(0, n + 1) }, text, { timeout })
 const slide = (p, label, v) => p.evaluate(([l, v]) => {
   const e = [...document.querySelectorAll('.panel input[type=range]')].find(r => r.getAttribute('aria-label')?.startsWith(l))
   if (!e) throw new Error('no slider ' + l)
