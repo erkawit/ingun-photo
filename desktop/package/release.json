@@ -1,0 +1,7 @@
+{
+ "version": "1.0.0",
+ "notes": {
+  "th": ["รุ่นแรกสำหรับ Windows, Mac และ Linux: คลังภาพ แก้ไขรูปภาพ และตัดต่อวิดีโอในแอปเดียว"],
+  "en": ["The first version for Windows, Mac and Linux: a library, a photo editor and a video editor in one app"]
+ }
+}

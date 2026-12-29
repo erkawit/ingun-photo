@@ -1,0 +1,264 @@
+name: Desktop
+
+on:
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  push:
+    branches: [main]
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Every job builds the small ffmpeg that comes with the app, and only builds it again when its script changes.
+  # The one for Windows is made on Linux.
+  engine-windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: desktop/engine/out
+          key: engine-windows-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build gcc-mingw-w64-x86-64 > /dev/null
+          desktop/engine/build.sh windows desktop/engine/out
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.engine.outputs.cache-hit != 'true'
+        with:
+          path: desktop/engine/out
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: engine-windows, path: desktop/engine/out, retention-days: 3 }
+
+  windows:
+    needs: engine-windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg.exe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with: { name: engine-windows, path: desktop/engine/out }
+      - name: Unit tests
+        working-directory: desktop
+        run: cargo test --locked --features testing
+      - name: Use it in a browser
+        working-directory: desktop
+        run: |
+          cargo build --locked --features testing
+          npm install --no-save --prefix "$RUNNER_TEMP/browser" playwright@1.63.0
+          node "$RUNNER_TEMP/browser/node_modules/playwright/cli.js" install chromium
+          PLAYWRIGHT="$(cygpath -m "$RUNNER_TEMP")/browser/node_modules/playwright" SHOTS=../shots node tests/ui.mjs
+      - name: Package
+        shell: pwsh
+        run: |
+          cargo build --locked --release --manifest-path desktop/Cargo.toml
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $stage = "desktop/stage/IngUn Photos"
+          New-Item -ItemType Directory -Force dist, desktop/stage, $stage | Out-Null
+          Copy-Item desktop/target/release/ingun-photos.exe desktop/stage/IngUnPhotos.exe
+          Copy-Item desktop/engine/out/ffmpeg.exe desktop/stage/
+          Copy-Item desktop/stage/*.exe, desktop/ui/licenses.txt $stage
+          Compress-Archive $stage dist/IngUn-Photos-Portable-x64.zip
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          $version = (Select-String -Path desktop/Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          & $iscc /Q "/DVersion=$version" desktop/package/windows.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item desktop/dist/*.exe dist/
+          Get-ChildItem dist
+      - name: Install, use, update and remove
+        timeout-minutes: 10
+        env: { PYTHONIOENCODING: utf-8 }
+        run: python desktop/tests/installed.py dist/IngUn-Photos-Setup-x64.exe shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: screenshots-windows, path: shots }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: windows, path: dist }
+
+  macos:
+    # The Intel ones, because those with Apple's processors are often all taken. The app is made for both.
+    runs-on: macos-15-intel
+    timeout-minutes: 100
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+      INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: desktop/engine/out
+          key: engine-macos-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Tools for the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        env: { HOMEBREW_NO_AUTO_UPDATE: "1", HOMEBREW_NO_INSTALL_CLEANUP: "1" }
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install --quiet meson ninja
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          command -v pkg-config || brew install -q pkgconf
+          command -v nasm || brew install -q nasm
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          desktop/engine/build.sh macos desktop/engine/out
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.engine.outputs.cache-hit != 'true'
+        with:
+          path: desktop/engine/out
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - name: Unit tests
+        working-directory: desktop
+        run: cargo test --locked --features testing
+      - name: Use it in a browser
+        working-directory: desktop
+        run: |
+          cargo build --locked --features testing
+          npm install --no-save --prefix "$RUNNER_TEMP/browser" playwright@1.63.0
+          node "$RUNNER_TEMP/browser/node_modules/playwright/cli.js" install chromium
+          PLAYWRIGHT="$RUNNER_TEMP/browser/node_modules/playwright" SHOTS=../shots node tests/ui.mjs
+      - name: Package
+        run: |
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          for target in x86_64-apple-darwin aarch64-apple-darwin; do
+            cargo build --locked --release --manifest-path desktop/Cargo.toml --target $target
+          done
+          mkdir -p dist stage
+          lipo -create -output ingun-photos desktop/target/{x86_64,aarch64}-apple-darwin/release/ingun-photos
+          desktop/package/macos.sh ingun-photos desktop/engine/out/ffmpeg stage
+          python3 -m venv venv
+          venv/bin/pip install --quiet dmgbuild==1.6.7
+          venv/bin/dmgbuild -s desktop/package/dmg/settings.py -D "app=stage/IngUn Photos.app" -D here=desktop/package/dmg "IngUn Photos" dist/IngUn-Photos-macOS-universal.dmg
+          ls -l dist
+      - name: Install and use
+        timeout-minutes: 10
+        run: python3 desktop/tests/installed.py dist/IngUn-Photos-macOS-universal.dmg shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: screenshots-macos, path: shots }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: macos, path: dist }
+
+  # On Ubuntu 22.04, because a program built on an old system also runs on newer ones, but not the other way round.
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-22.04 }
+          - { arch: arm64, runner: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      INGUN_ENGINE: ${{ github.workspace }}/desktop/engine/out/ffmpeg
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: engine
+        with:
+          path: desktop/engine/out
+          key: engine-linux-${{ matrix.arch }}-${{ hashFiles('desktop/engine/build.sh', 'desktop/engine/mingw.txt') }}
+      - name: Build the video engine
+        if: steps.engine.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q; sudo apt-get install -qy nasm meson ninja-build > /dev/null
+          desktop/engine/build.sh linux desktop/engine/out
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.engine.outputs.cache-hit != 'true'
+        with:
+          path: desktop/engine/out
+          key: ${{ steps.engine.outputs.cache-primary-key }}
+      - name: Tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libgtk-3-dev libwebkit2gtk-4.1-dev rpm xvfb imagemagick desktop-file-utils fonts-noto-core gstreamer1.0-plugins-good gstreamer1.0-libav > /dev/null
+      - name: Unit tests
+        working-directory: desktop
+        run: cargo test --locked --features testing
+      - name: Use it in a browser
+        working-directory: desktop
+        run: |
+          node tests/texts.mjs
+          cargo build --locked --features testing
+          npm install --no-save --prefix "$RUNNER_TEMP/browser" playwright@1.63.0
+          node "$RUNNER_TEMP/browser/node_modules/playwright/cli.js" install --with-deps chromium > /dev/null
+          PLAYWRIGHT="$RUNNER_TEMP/browser/node_modules/playwright" SHOTS=../shots node tests/ui.mjs
+      - name: Package
+        run: |
+          cargo build --locked --release --manifest-path desktop/Cargo.toml
+          desktop/package/linux.sh desktop/target/release/ingun-photos desktop/engine/out/ffmpeg ${{ matrix.arch }} dist
+      - name: Install, use and remove the package for Debian and Ubuntu
+        timeout-minutes: 10
+        run: xvfb-run -s "-screen 0 1280x800x24" dbus-run-session python3 desktop/tests/installed.py dist/IngUn-Photos-Linux-${{ matrix.arch }}.deb shots
+      - name: Install the package for Fedora, and the archive for all others
+        timeout-minutes: 15
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" fedora:latest sh -euxc '
+            dnf install -qy /dist/IngUn-Photos-Linux-${{ matrix.arch }}.rpm > /dev/null
+            ingun-photos --check
+            rpm -V ingun-photos' &
+          docker run --rm -v "$PWD/dist:/dist:ro" debian:stable sh -euxc '
+            apt-get update -q > /dev/null; apt-get install -qy --no-install-recommends libwebkit2gtk-4.1-0 libgtk-3-0 curl ca-certificates > /dev/null
+            cd /tmp; tar -xzf /dist/IngUn-Photos-Linux-${{ matrix.arch }}.tar.gz
+            ingun-photos/install.sh
+            ~/.local/bin/ingun-photos --check
+            ingun-photos/install.sh --remove
+            test ! -e ~/.local/bin/ingun-photos'
+          wait $!
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "screenshots-linux-${{ matrix.arch }}", path: shots }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "linux-${{ matrix.arch }}", path: dist }
+
+  # Fails when a library in use has a known security problem.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cargo install cargo-audit --locked && cargo audit
+        working-directory: desktop
+
+  # Publishing a release on GitHub with the tag v<version> builds it and attaches the files. The apps look for
+  # update-desktop.json, so it comes last.
+  release:
+    if: github.event_name == 'release'
+    needs: [windows, macos, linux, audit]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: "{windows,macos,linux-*}"
+          merge-multiple: true
+          path: dist
+      - run: |
+          python3 desktop/package/update.py dist "${GITHUB_REF_NAME#v}"
+          gh release upload "$GITHUB_REF_NAME" dist/IngUn-* --clobber
+          gh release upload "$GITHUB_REF_NAME" dist/update-desktop.json --clobber
