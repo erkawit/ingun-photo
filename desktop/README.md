@@ -36,6 +36,8 @@ Texts are in `ui/js/text.js` (English and Thai) and `ui/lang/`. The name of the 
 
 1. Raise `version` in `Cargo.toml` and in `package/release.json`, and describe there what is new, in Thai and English.
 2. Publish a release on GitHub with the tag `v<version>` as the latest one. The workflow builds the files and attaches them.
+
+If a test fails for a reason of its own, correct the test on `main`. Then run the `Desktop` workflow there by hand and give it the tag: it builds the same app and attaches the files. It refuses if the app itself has changed since the tag.
 3. Its last file, `update-desktop.json`, tells the installed apps about it. They check the size and SHA-256 of what they fetch.
 
 The installers are not signed with a certificate, so Windows SmartScreen and macOS Gatekeeper ask once before the first start.
