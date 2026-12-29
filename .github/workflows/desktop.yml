@@ -9,9 +9,13 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Attach the files to this release, such as v1.0.0. Leave it empty to only build and test."
+        default: ""
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.release }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -237,13 +241,21 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The app is the one of the release
+        if: inputs.release
+        env:
+          TAG: ${{ inputs.release }}
+        run: |
+          git fetch --quiet --depth=1 origin "refs/tags/$TAG"
+          git diff --stat --exit-code FETCH_HEAD HEAD -- desktop ':!desktop/tests' ':!desktop/README.md' || { echo "::error::The app has changed since $TAG, so it needs a new version."; exit 1; }
       - run: cargo install cargo-audit --locked && cargo audit
         working-directory: desktop
 
   # Publishing a release on GitHub with the tag v<version> builds it and attaches the files. The apps look for
-  # update-desktop.json, so it comes last.
+  # update-desktop.json, so it comes last. When a test failed for a reason of its own, running this workflow by hand with
+  # the tag finishes the release.
   release:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.release
     needs: [windows, macos, linux, audit]
     runs-on: ubuntu-latest
     permissions:
@@ -251,6 +263,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.release || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -259,6 +272,6 @@ jobs:
           merge-multiple: true
           path: dist
       - run: |
-          python3 desktop/package/update.py dist "${GITHUB_REF_NAME#v}"
-          gh release upload "$GITHUB_REF_NAME" dist/IngUn-* --clobber
-          gh release upload "$GITHUB_REF_NAME" dist/update-desktop.json --clobber
+          python3 desktop/package/update.py dist "${TAG#v}"
+          gh release upload "$TAG" dist/IngUn-* --clobber
+          gh release upload "$TAG" dist/update-desktop.json --clobber
