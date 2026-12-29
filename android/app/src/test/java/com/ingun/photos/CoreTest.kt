@@ -1,0 +1,191 @@
+package com.ingun.photos
+
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.math.abs
+import kotlin.random.Random
+
+class CoreTest {
+    @Test fun aSmall16By9ClipMakesAFull1080pFilm() = assertEquals(1920 to 1080, Film(clips = listOf(Clip(id = 1, uri = "", photo = false, w = 854, h = 480, whole = SECOND, to = SECOND))).size(1080))
+
+    private fun rgb(r: Int, g: Int, b: Int) = 255 shl 24 or (r shl 16) or (g shl 8) or b
+    private fun Int.r() = this shr 16 and 255
+    private fun Int.g() = this shr 8 and 255
+    private fun Int.b() = this and 255
+    private fun paint(look: Look, px: IntArray, w: Int, h: Int, around: Around? = null) =
+        IntArray(px.size).also { Painter(look, w, h, around).paint(px, 0, h, 0, h, it) }
+    private fun one(look: Look, p: Int) = paint(look, intArrayOf(p), 1, 1)[0]
+
+    @Test fun plainLookChangesNothing() {
+        val px = IntArray(500) { Random(it).nextInt() or (255 shl 24) }
+        assertArrayEquals(px, paint(Look(), px, 25, 20))
+        // Not through the cube of colours either.
+        val lut = Lut(Look())
+        val out = FloatArray(3)
+        for (p in px) { lut.read(p.r(), p.g(), p.b(), out); assertEquals(p.r().toFloat(), out[0], .01f); assertEquals(p.g().toFloat(), out[1], .01f); assertEquals(p.b().toFloat(), out[2], .01f) }
+    }
+
+    @Test fun slidersGoTheRightWay() {
+        val p = rgb(140, 120, 100)
+        fun l(x: Int) = x.r() * .299 + x.g() * .587 + x.b() * .114
+        fun t(tone: Tone) = one(Look(tone), p)
+        assertTrue(l(t(Tone(exposure = .5f))) > l(p) + 10)
+        assertTrue(l(t(Tone(exposure = -.5f))) < l(p) - 10)
+        assertTrue(l(t(Tone(brightness = .5f))) > l(p) + 10)
+        assertTrue(t(Tone(warmth = 1f)).let { it.r() > p.r() && it.b() < p.b() })
+        assertTrue(t(Tone(tint = 1f)).g() < p.g())
+        assertTrue(t(Tone(saturation = -1f)).let { abs(it.r() - it.b()) <= 1 })
+        assertTrue(t(Tone(saturation = .5f)).let { it.r() - it.b() > p.r() - p.b() })
+        val dark = rgb(40, 40, 40); val light = rgb(215, 215, 215)
+        assertTrue(one(Look(Tone(shadows = 1f)), dark).r() > 50)
+        assertTrue(abs(one(Look(Tone(shadows = 1f)), light).r() - 215) < 6)
+        assertTrue(one(Look(Tone(highlights = -1f)), light).r() < 200)
+        assertTrue(one(Look(Tone(contrast = 1f)), dark).r() < 40 && one(Look(Tone(contrast = 1f)), light).r() > 215)
+    }
+
+    @Test fun brightnessNeverTurnsAround() {
+        // A grey ramp has to stay a ramp under every slider and every filter.
+        val looks = FILTERS.keys.map { Look(filter = it) } + listOf(-1f, 1f).flatMap { v ->
+            listOf(Tone(exposure = v), Tone(brightness = v), Tone(contrast = v), Tone(highlights = v), Tone(shadows = v), Tone(whites = v), Tone(blacks = v), Tone(fade = abs(v)))
+        }.map { Look(it) }
+        for (look in looks) {
+            val out = paint(look, IntArray(256) { rgb(it, it, it) }, 256, 1).map { it.r() * .299 + it.g() * .587 + it.b() * .114 }
+            for (i in 1..255) assertTrue("$look at $i: ${out[i - 1]} ${out[i]}", out[i] >= out[i - 1] - 1.5)
+        }
+    }
+
+    @Test fun oneBandOfColourLeavesTheOthers() {
+        val look = Look(Tone(bands = List(8) { if (it == 5) Triple(0f, -1f, 0f) else Tone.NONE }))
+        assertTrue(one(look, rgb(30, 70, 220)).let { it.b() - it.r() } < 60)
+        val red = one(look, rgb(220, 40, 40))
+        assertTrue(abs(red.r() - 220) < 4 && abs(red.g() - 40) < 4)
+        val grey = one(look, rgb(128, 128, 128))
+        assertTrue(abs(grey.r() - 128) <= 1)
+    }
+
+    @Test fun curveIsSmoothAndExact() {
+        val straight = curveTable(Tone.STRAIGHT)
+        for (i in 0..255) assertEquals(i / 255f, straight[i], .001f)
+        val c = curveTable(listOf(0f, .1f, .6f, .9f, 1f))
+        for (i in 1..255) assertTrue(c[i] >= c[i - 1])
+        assertEquals(.6f, c[128], .01f)
+    }
+
+    @Test fun stripsMakeTheSamePicture() {
+        val w = 60; val h = 50
+        val rnd = Random(4)
+        val px = IntArray(w * h) { rgb(rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256)) }
+        val look = Look(Tone(sharpness = .7f, clarity = .5f, vignette = .6f, grain = .4f, contrast = .2f), "film", .8f)
+        val around = Around(IntArray(15 * 12) { px[it] }, 15, 12)
+        val whole = paint(look, px, w, h, around)
+        val painter = Painter(look, w, h, around)
+        val parts = IntArray(w * h)
+        for (top in 0 until h step 13) {
+            val rows = minOf(13, h - top)
+            val from = maxOf(0, top - 1); val to = minOf(h, top + rows + 1)
+            val src = px.copyOfRange(from * w, to * w)
+            val out = IntArray(rows * w)
+            painter.paint(src, top - from, to - from, top, rows, out)
+            out.copyInto(parts, top * w)
+        }
+        assertArrayEquals(whole, parts)
+    }
+
+    @Test fun autoHelpsADarkPicture() {
+        val t = autoTone(IntArray(1000) { rgb(it % 80, it % 80, it % 80) })
+        assertTrue(t.exposure > .1f && t.contrast > .1f)
+        assertEquals(Tone(), autoTone(IntArray(0)))
+    }
+
+    @Test fun turningAndCropping() {
+        val g = Geometry(quarters = 1)
+        assertEquals(300 to 400, g.size(400, 300))
+        val (x, y) = g.matrix(400, 300).map(0f, 0f)
+        assertEquals(300f, x, .01f); assertEquals(0f, y, .01f)
+        val c = Geometry(box = Box(.5f, .5f, 1f, 1f))
+        assertEquals(200 to 150, c.size(400, 300))
+        assertEquals(0f, c.matrix(400, 300).map(200f, 150f).first, .01f)
+        // What was cropped stays cropped after four quarter turns, and after two flips.
+        val b = Geometry(box = Box(.1f, .2f, .6f, .9f))
+        val round = b.turned().turned().turned().turned()
+        assertEquals(b.box.l, round.box.l, .0001f); assertEquals(b.box.b, round.box.b, .0001f); assertEquals(0, round.quarters)
+        // The same point of the picture is at the turned place.
+        val p = b.matrix(400, 300).map(100f, 100f); val q = b.turned().matrix(400, 300).map(100f, 100f)
+        val (_, h) = b.size(400, 300)
+        assertEquals(h - p.second, q.first, .1f); assertEquals(p.first, q.second, .1f)
+        for (g0 in listOf(b, b.turned())) {
+            val s = g0.size(400, 300)
+            val m = g0.matrix(400, 300).map(120f, 110f); val f = g0.flipped().matrix(400, 300).map(120f, 110f)
+            assertEquals(s.first - m.first, f.first, .1f); assertEquals(m.second, f.second, .1f)
+        }
+    }
+
+    @Test fun straighteningLeavesNoEmptyCorners() {
+        for (a in listOf(-45f, -10f, 3f, 30f)) for (lean in listOf(-1f, 0f, .7f)) for (q in 0..3) {
+            val g = Geometry(quarters = q, angle = a, leanX = lean, leanY = lean / 2)
+            val (w, h) = g.size(640, 480)
+            val back = g.matrix(640, 480).inverse()
+            for ((x, y) in listOf(0 to 0, w to 0, 0 to h, w to h)) {
+                val (sx, sy) = back.map(x.toFloat(), y.toFloat())
+                assertTrue("$g $sx $sy", sx > -1 && sy > -1 && sx < 641 && sy < 481)
+            }
+        }
+        assertEquals(1f, Geometry.boxOf(1f, 400, 300).let { it.w * 400 / (it.h * 300) }, .001f)
+    }
+
+    @Test fun healingHidesASpot() {
+        val w = 120; val h = 100
+        fun clean(x: Int, y: Int) = rgb(100 + x / 2, 150 - y / 2, 90)
+        val px = IntArray(w * h) { clean(it % w, it / w) }
+        for (y in 45..55) for (x in 55..65) px[y * w + x] = rgb(10, 10, 10)
+        heal(px, w, h, 60, 50, 10)
+        for (y in 45..55) for (x in 55..65) {
+            val p = px[y * w + x]; val c = clean(x, y)
+            assertTrue("$x $y ${p.r()} ${c.r()}", abs(p.r() - c.r()) < 12 && abs(p.g() - c.g()) < 12 && abs(p.b() - c.b()) < 12)
+        }
+        heal(px, w, h, 0, 0, 30); heal(px, w, h, 119, 99, 200)
+    }
+
+    private val film = Film(listOf(Clip(1, "a", false, 10 * SECOND, w = 1920, h = 1080), Clip(2, "b", true, 3 * SECOND), Clip(3, "c", false, 8 * SECOND, speed = 2f)))
+
+    @Test fun filmTimes() {
+        assertEquals(17 * SECOND, film.length)
+        assertEquals(1, film.clipAt(11 * SECOND)); assertEquals(2, film.clipAt(99 * SECOND))
+        val s = film.split(15 * SECOND)
+        assertEquals(4, s.clips.size); assertEquals(film.length, s.length)
+        assertEquals(4 * SECOND, s.clips[2].to); assertEquals(4 * SECOND, s.clips[3].from)
+        assertEquals(4, s.clips.map { it.id }.toSet().size)
+        assertSame(film, film.split(10 * SECOND + 10))
+        assertEquals(1920 to 1080, film.size(1080)); assertEquals(720 to 1280, film.copy(shape = Shape.TALL).size(720))
+        assertEquals(listOf(2, 3, 1), film.moved(0, 2).clips.map { it.id })
+        assertEquals(listOf(1, 2, 4, 3), film.twice(2).clips.map { it.id })
+    }
+
+    @Test fun trimmingStaysInsideTheVideo() {
+        assertEquals(10 * SECOND, film.trim(1, false, 5 * SECOND).clips[0].to)
+        assertEquals(2 * SECOND, film.trim(1, true, 2 * SECOND).clips[0].from)
+        assertEquals(0, film.trim(1, true, -SECOND).clips[0].from)
+        assertEquals(4 * SECOND, film.trim(3, false, -2 * SECOND).clips[2].to)
+        assertTrue(film.trim(3, true, 99 * SECOND).clips[2].length >= Film.SHORTEST)
+        assertEquals(5 * SECOND, film.trim(2, false, 2 * SECOND).clips[1].length)
+    }
+
+    @Test fun changeovers() {
+        val f = film.change(1) { it.copy(join = Join.FADE) }
+        assertEquals(1, f.joins.size)
+        assertNull(f.joins.at(5 * SECOND))
+        assertEquals(0f, f.joins.at(10 * SECOND)!!.first, .001f)
+        assertTrue(f.joins.at(10 * SECOND - 100_000)!!.first < 0)
+    }
+
+    @Test fun updates() {
+        assertTrue(Version.parse("v1.10.0")!! > Version.parse("1.9.9")!!)
+        assertNull(Version.parse("latest"))
+        val log = "# IngUn Photos 1.2.0\n\n- c\n\n# IngUn Photos 1.1.0\n\n- b\n\n# IngUn Photos 1.0.0\n\n- a\n"
+        assertEquals("- c", notesBetween(log, Version(1, 1, 0), Version(1, 2, 0)))
+        assertTrue(notesBetween(log, Version(1, 0, 0), Version(1, 2, 0)).let { "- b" in it && "- c" in it && "- a" !in it })
+        val sum = "a".repeat(64)
+        assertEquals(sum, sumOf("$sum  IngUn-Photos.apk\n", "IngUn-Photos.apk"))
+        assertNull(sumOf("$sum  Other.apk\n", "IngUn-Photos.apk"))
+    }
+}
