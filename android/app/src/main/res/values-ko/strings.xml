@@ -5,7 +5,15 @@
     <string name="about_text">IngUn Soft Tech 제작. 오픈소스 라이선스</string>
     <string name="add_clips">클립 추가</string>
     <string name="add_text">텍스트 추가</string>
+    <string name="added_to">%1$s에 추가했습니다</string>
     <string name="adjust">조정</string>
+    <string name="album_add">앨범에 추가</string>
+    <string name="album_add_photos">사진 추가</string>
+    <string name="album_delete">앨범 삭제</string>
+    <string name="album_delete_text">앨범만 삭제됩니다. 사진과 동영상은 휴대전화에 그대로 남습니다.</string>
+    <string name="album_delete_title">‘%1$s’ 앨범을 삭제할까요?</string>
+    <string name="album_empty">+를 눌러 사진과 동영상을 추가하세요. 파일은 그대로 있고 앨범은 묶어서 보여 줄 뿐입니다.</string>
+    <string name="album_remove">앨범에서 제거</string>
     <string name="albums">앨범</string>
     <string name="align">정렬</string>
     <string name="all">전체</string>
@@ -35,6 +43,7 @@
     <string name="close">닫기</string>
     <string name="collage">콜라주</string>
     <string name="collage_count">사진을 2~9장 선택하세요</string>
+    <string name="collage_hint">사진을 누르면 바꿀 수 있고, 길게 누르면 다른 사진과 자리를 바꿉니다.</string>
     <string name="collage_text">사진 2~9장을 한 장에</string>
     <string name="color">색상</string>
     <string name="color_mix">색상 혼합</string>
@@ -42,10 +51,12 @@
     <string name="compare_hint">버튼을 길게 누르면 편집 전 사진이 보입니다</string>
     <string name="comparing">파일 비교 중…</string>
     <string name="contrast">대비</string>
-    <string name="copy_to">앨범에 복사</string>
+    <string name="copy_to">폴더에 복사</string>
     <string name="create">만들기</string>
     <string name="crop">자르기</string>
     <string name="curves">곡선</string>
+    <string name="cut_end">뒷부분 자르기</string>
+    <string name="cut_start">앞부분 자르기</string>
     <string name="cyan">청록</string>
     <string name="dark">어둡게</string>
     <string name="date">날짜</string>
@@ -59,6 +70,7 @@
     <string name="default_yes">항상 이 앱 사용</string>
     <string name="delete">삭제</string>
     <string name="delete_forever">영구 삭제</string>
+    <string name="delete_forever_text">다시 되돌릴 수 없습니다.</string>
     <string name="delete_no_trash">이 Android 버전에는 휴지통이 없어 되돌릴 수 없습니다.</string>
     <string name="details">세부정보</string>
     <string name="done">완료</string>
@@ -114,24 +126,31 @@
     <string name="font">글꼴</string>
     <string name="for_all">모든 클립에 적용</string>
     <string name="free">자유</string>
+    <string name="freeze">정지 화면</string>
     <string name="full_size">원본 크기</string>
     <string name="gap">간격</string>
     <string name="get_app">앱 받기</string>
+    <string name="glow">글로우</string>
+    <string name="gradient">그라데이션</string>
     <string name="grain">그레인</string>
     <string name="green">초록</string>
     <string name="heal">잡티 제거</string>
     <string name="heal_hint">잡티를 누르면 지워집니다. 두 손가락으로 확대하세요.</string>
+    <string name="hevc_slower">HEVC는 파일이 더 작지만 많은 휴대전화에서 저장이 더 오래 걸립니다.</string>
     <string name="hide">모자이크</string>
     <string name="hide_hint">보이고 싶지 않은 부분을 칠하세요</string>
     <string name="highlights">밝은 영역</string>
     <string name="hue">색조</string>
     <string name="installed">설치됨</string>
     <string name="join_fade">페이드</string>
+    <string name="join_shrink">축소</string>
     <string name="join_slide">슬라이드</string>
     <string name="join_spin">회전</string>
+    <string name="join_up">위로 밀기</string>
     <string name="join_white">플래시</string>
     <string name="join_zoom">줌</string>
     <string name="keep_editing">계속 편집</string>
+    <string name="keep_working">그동안 계속 편집</string>
     <string name="language">언어</string>
     <string name="large">큰 파일</string>
     <string name="last_clip">클립이 하나 이상 있어야 합니다</string>
@@ -161,14 +180,18 @@
     <string name="more">더보기</string>
     <string name="mosaic">모자이크</string>
     <string name="motion">움직임</string>
+    <string name="motion_drop">떨어지기</string>
     <string name="motion_pop">팝</string>
     <string name="motion_rise">떠오르기</string>
-    <string name="move_to">앨범으로 이동</string>
+    <string name="motion_type">타자기</string>
+    <string name="move_to">폴더로 이동</string>
     <string name="moving">GIF 및 WebP</string>
     <string name="music">음악</string>
+    <string name="my_albums">내 앨범</string>
     <string name="name">이름</string>
     <string name="neon">네온</string>
     <string name="new_album">새 앨범</string>
+    <string name="new_folder">새 폴더</string>
     <string name="next">다음</string>
     <string name="no_app">이 작업을 할 수 있는 앱이 없습니다</string>
     <string name="no_duplicates">중복이 없습니다</string>
@@ -208,11 +231,14 @@
     <string name="quality_high">높음</string>
     <string name="quality_low">작은 파일</string>
     <string name="quality_normal">보통</string>
+    <string name="quick_save">원본 · 빠르게</string>
+    <string name="quick_text">동영상을 자르기만 했으므로 다시 인코딩하지 않고 복사합니다. 몇 초 만에 저장되고 화질 손실도 없습니다.</string>
     <string name="rectangle">사각형</string>
     <string name="red">빨강</string>
     <string name="redo">다시 실행</string>
     <string name="rename">이름 변경</string>
     <string name="replace">원본 바꾸기</string>
+    <string name="replace_photo">바꾸기</string>
     <string name="replace_text">원래 사진은 되돌릴 수 없습니다.</string>
     <string name="replace_title">원본을 바꿀까요?</string>
     <string name="reset">초기화</string>
@@ -251,6 +277,7 @@
     <string name="some_failed">일부 파일을 변경하지 못했습니다</string>
     <string name="some_unreadable">읽을 수 없는 일부 파일은 제외했습니다</string>
     <string name="sound">소리</string>
+    <string name="spacing">자간</string>
     <string name="speed">속도</string>
     <string name="split">분할</string>
     <string name="split_hint">선을 클립 끝에서 떨어뜨린 뒤 분할하세요</string>
@@ -259,6 +286,8 @@
     <string name="straighten">수평 맞추기</string>
     <string name="strength">강도</string>
     <string name="style">스타일</string>
+    <string name="style_for_all">모두에 적용</string>
+    <string name="styles">스타일</string>
     <string name="system">시스템 설정</string>
     <string name="take_sound">소리 분리</string>
     <string name="take_sound_speed">먼저 속도를 1×로 설정하세요</string>
@@ -272,6 +301,7 @@
     <string name="trash">휴지통</string>
     <string name="trash_empty">휴지통이 비어 있습니다. 30일이 지나면 Android가 지웁니다.</string>
     <string name="trash_none">휴지통은 Android 11 이상이 필요합니다.</string>
+    <string name="trash_text">30일 동안 휴지통에서 복원할 수 있습니다.</string>
     <string name="undo">실행 취소</string>
     <string name="up_down">상하</string>
     <string name="update_allow_text">한 번만 허용하면 됩니다. 돌아오면 업데이트가 계속됩니다.</string>
@@ -310,5 +340,8 @@
     </plurals>
     <plurals name="chosen">
         <item quantity="other">%d개 선택됨</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="other">%d개 항목을 휴지통으로 옮길까요?</item>
     </plurals>
 </resources>

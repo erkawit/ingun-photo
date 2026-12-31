@@ -64,6 +64,21 @@ object Movie {
         return Composition.Builder(all).setEffects(Effects(emptyList(), effects)).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build()
     }
 
+    /**
+     * The film of [Film.quick]: the one video as it is, only cut. Its frames are copied, not decoded and encoded again,
+     * except around a cut that falls between two key frames.
+     */
+    fun plain(film: Film): Composition {
+        val c = film.clips.single()
+        val item = MediaItem.Builder().setUri(Uri.parse(c.uri)).setClippingConfiguration(cut(c.from, c.to)).build()
+        val silent = film.muted || !c.sound || c.volume == 0f
+        val sound = if (silent || c.volume == 1f) emptyList<AudioProcessor>() else listOf<AudioProcessor>(Loudness(c.volume, c.length, false, false))
+        // A turn by quarters is only written down in the file, for players to follow.
+        val video = if (c.quarters == 0) emptyList<Effect>() else listOf<Effect>(ScaleAndRotateTransformation.Builder().setRotationDegrees(-90f * c.quarters).build())
+        val e = EditedMediaItem.Builder(item).setRemoveAudio(silent).setEffects(Effects(sound, video)).setDurationUs(c.whole).build()
+        return Composition.Builder(EditedMediaItemSequence.Builder(e).build()).build()
+    }
+
     private fun cut(from: Long, to: Long) = MediaItem.ClippingConfiguration.Builder().setStartPositionUs(from).setEndPositionUs(to).build()
 
     private fun clip(c: Clip, muted: Boolean, w: Int, h: Int, luts: HashMap<Look, IntArray>): EditedMediaItem {
@@ -100,6 +115,8 @@ object Movie {
             Join.ZOOM -> m.setScale(1 + .8f * near * near, 1 + .8f * near * near)
             Join.SLIDE -> m.setTranslate(if (p < 0) -2 * near * near else 2 * near * near, 0f)
             Join.SPIN -> { m.setScale(ratio, 1f); m.postScale(1 - .6f * near, 1 - .6f * near); m.postRotate((if (p < 0) -120 else 120) * near * near); m.postScale(1 / ratio, 1f) }
+            Join.UP -> m.setTranslate(0f, if (p < 0) 2 * near * near else -2 * near * near)
+            Join.SHRINK -> m.setScale(1 - .7f * near * near, 1 - .7f * near * near)
             else -> Unit
         }
         return m
@@ -107,7 +124,7 @@ object Movie {
 
     private fun dim(at: kotlin.Pair<Float, Join>?): FloatArray {
         val (p, kind) = at ?: return PLAIN
-        val k = when (kind) { Join.FADE, Join.WHITE -> abs(p); Join.SPIN, Join.ZOOM -> min(1f, abs(p) * 2.5f); else -> 1f }
+        val k = when (kind) { Join.FADE, Join.WHITE -> abs(p); Join.SPIN, Join.ZOOM, Join.SHRINK -> min(1f, abs(p) * 2.5f); else -> 1f }
         val add = if (kind == Join.WHITE) 1 - k else 0f
         return floatArrayOf(k, 0f, 0f, 0f, 0f, k, 0f, 0f, 0f, 0f, k, 0f, add, add, add, 1f)
     }
@@ -115,22 +132,27 @@ object Movie {
 
     /** One title of the finished film. */
     private class Caption(val t: Title, val w: Int, val h: Int) : BitmapOverlay() {
-        private val picture by lazy {
+        /** The title with as many of its letters as are written yet; all of them but while it types. */
+        private val pictures = HashMap<Int, Bitmap>()
+        private fun picture(letters: Int) = pictures.getOrPut(letters) {
             val short = min(w, h).toFloat()
             val (bw, bh) = Draw.measure(t.text, short)
-            // Room for shadows and outlines at the edge.
-            val pad = t.text.size * short * .3f
+            // Room for shadows, light and outlines at the edge.
+            val pad = t.text.size * short * .5f
             Bitmap.createBitmap(ceil(bw + 2 * pad).toInt().coerceIn(1, 4096), ceil(bh + 2 * pad).toInt().coerceIn(1, 4096), Bitmap.Config.ARGB_8888).also {
-                Canvas(it).apply { translate(it.width / 2f, it.height / 2f); Draw.words(this, t.text, short) }
+                Canvas(it).apply { translate(it.width / 2f, it.height / 2f); Draw.typed(this, t.text, short, letters) }
             }
         }
         private val nothing by lazy { Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888) }
-        override fun getBitmap(presentationTimeUs: Long): Bitmap = if (t.pose(presentationTimeUs) == null) nothing else picture
+        override fun getBitmap(presentationTimeUs: Long): Bitmap {
+            val p = t.pose(presentationTimeUs) ?: return nothing
+            return picture(Draw.letters(t.text, p.part))
+        }
         override fun getOverlaySettings(presentationTimeUs: Long): OverlaySettings {
             val p = t.pose(presentationTimeUs) ?: return StaticOverlaySettings.Builder().setAlphaScale(0f).build()
             return object : OverlaySettings {
                 override fun getAlphaScale() = p.alpha
-                override fun getBackgroundFrameAnchor(): Pair<Float, Float> = Pair(t.text.x * 2 - 1, 1 - (t.text.y + p.down) * 2)
+                override fun getBackgroundFrameAnchor(): Pair<Float, Float> = Pair((t.text.x + p.side) * 2 - 1, 1 - (t.text.y + p.down) * 2)
                 override fun getScale(): Pair<Float, Float> = Pair(p.scale, p.scale)
                 override fun getRotationDegrees() = -(t.text.turn + p.turn)
             }

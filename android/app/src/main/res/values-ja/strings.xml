@@ -5,7 +5,15 @@
     <string name="about_text">IngUn Soft Tech 製。オープンソースライセンス</string>
     <string name="add_clips">クリップを追加</string>
     <string name="add_text">文字を追加</string>
+    <string name="added_to">%1$s に追加しました</string>
     <string name="adjust">調整</string>
+    <string name="album_add">アルバムに追加</string>
+    <string name="album_add_photos">写真を追加</string>
+    <string name="album_delete">アルバムを削除</string>
+    <string name="album_delete_text">削除されるのはアルバムだけです。写真と動画はスマートフォンに残ります。</string>
+    <string name="album_delete_title">アルバム「%1$s」を削除しますか？</string>
+    <string name="album_empty">+ をタップして写真と動画を追加します。ファイルは元の場所のままで、アルバムはまとめるだけです。</string>
+    <string name="album_remove">アルバムから外す</string>
     <string name="albums">アルバム</string>
     <string name="align">揃え</string>
     <string name="all">すべて</string>
@@ -35,6 +43,7 @@
     <string name="close">閉じる</string>
     <string name="collage">コラージュ</string>
     <string name="collage_count">写真を2～9枚選んでください</string>
+    <string name="collage_hint">写真をタップして変更、長押しで別の写真と入れ替えます。</string>
     <string name="collage_text">2～9枚の写真を1枚に</string>
     <string name="color">色</string>
     <string name="color_mix">カラーミックス</string>
@@ -42,10 +51,12 @@
     <string name="compare_hint">ボタンを押し続けると編集前の写真が見られます</string>
     <string name="comparing">ファイルを比較中…</string>
     <string name="contrast">コントラスト</string>
-    <string name="copy_to">アルバムにコピー</string>
+    <string name="copy_to">フォルダにコピー</string>
     <string name="create">作成</string>
     <string name="crop">切り抜き</string>
     <string name="curves">カーブ</string>
+    <string name="cut_end">後ろをカット</string>
+    <string name="cut_start">前をカット</string>
     <string name="cyan">水色</string>
     <string name="dark">ダーク</string>
     <string name="date">日付</string>
@@ -59,6 +70,7 @@
     <string name="default_yes">常にこのアプリ</string>
     <string name="delete">削除</string>
     <string name="delete_forever">完全に削除</string>
+    <string name="delete_forever_text">元に戻すことはできません。</string>
     <string name="delete_no_trash">このバージョンの Android にはゴミ箱がなく、元に戻せません。</string>
     <string name="details">詳細</string>
     <string name="done">完了</string>
@@ -114,24 +126,31 @@
     <string name="font">フォント</string>
     <string name="for_all">すべてのクリップに適用</string>
     <string name="free">自由</string>
+    <string name="freeze">静止画</string>
     <string name="full_size">フルサイズ</string>
     <string name="gap">間隔</string>
     <string name="get_app">アプリを入手</string>
+    <string name="glow">光彩</string>
+    <string name="gradient">グラデーション</string>
     <string name="grain">粒子</string>
     <string name="green">緑</string>
     <string name="heal">しみ消し</string>
     <string name="heal_hint">消したい点をタップ。2本指で拡大できます。</string>
+    <string name="hevc_slower">HEVC はファイルが小さくなりますが、多くの機種では書き出しに時間がかかります。</string>
     <string name="hide">モザイク</string>
     <string name="hide_hint">見せたくない部分をなぞってください</string>
     <string name="highlights">ハイライト</string>
     <string name="hue">色相</string>
     <string name="installed">インストール済み</string>
     <string name="join_fade">フェード</string>
+    <string name="join_shrink">縮小</string>
     <string name="join_slide">スライド</string>
     <string name="join_spin">回転</string>
+    <string name="join_up">上へスライド</string>
     <string name="join_white">フラッシュ</string>
     <string name="join_zoom">ズーム</string>
     <string name="keep_editing">編集を続ける</string>
+    <string name="keep_working">その間に編集を続ける</string>
     <string name="language">言語</string>
     <string name="large">大きいファイル</string>
     <string name="last_clip">クリップは1つ以上必要です</string>
@@ -161,14 +180,18 @@
     <string name="more">その他</string>
     <string name="mosaic">モザイク</string>
     <string name="motion">動き</string>
+    <string name="motion_drop">ドロップ</string>
     <string name="motion_pop">ポップ</string>
     <string name="motion_rise">上昇</string>
-    <string name="move_to">アルバムへ移動</string>
+    <string name="motion_type">タイプライター</string>
+    <string name="move_to">フォルダへ移動</string>
     <string name="moving">GIF と WebP</string>
     <string name="music">音楽</string>
+    <string name="my_albums">マイアルバム</string>
     <string name="name">名前</string>
     <string name="neon">ネオン</string>
     <string name="new_album">新しいアルバム</string>
+    <string name="new_folder">新しいフォルダ</string>
     <string name="next">次へ</string>
     <string name="no_app">対応するアプリがありません</string>
     <string name="no_duplicates">重複はありません</string>
@@ -208,11 +231,14 @@
     <string name="quality_high">高</string>
     <string name="quality_low">小さいファイル</string>
     <string name="quality_normal">標準</string>
+    <string name="quick_save">オリジナル・高速</string>
+    <string name="quick_text">動画はカットしただけなので、再エンコードせずにコピーします。数秒で保存でき、画質も落ちません。</string>
     <string name="rectangle">四角形</string>
     <string name="red">赤</string>
     <string name="redo">やり直す</string>
     <string name="rename">名前を変更</string>
     <string name="replace">元の写真を置き換える</string>
+    <string name="replace_photo">差し替え</string>
     <string name="replace_text">元の写真には戻せません。</string>
     <string name="replace_title">元の写真を置き換えますか？</string>
     <string name="reset">リセット</string>
@@ -251,6 +277,7 @@
     <string name="some_failed">一部のファイルを変更できませんでした</string>
     <string name="some_unreadable">読めないファイルは追加しませんでした</string>
     <string name="sound">音声</string>
+    <string name="spacing">文字間隔</string>
     <string name="speed">速度</string>
     <string name="split">分割</string>
     <string name="split_hint">線をクリップの端から離してから分割してください</string>
@@ -259,6 +286,8 @@
     <string name="straighten">傾き補正</string>
     <string name="strength">強さ</string>
     <string name="style">スタイル</string>
+    <string name="style_for_all">全テキストに適用</string>
+    <string name="styles">スタイル</string>
     <string name="system">端末に合わせる</string>
     <string name="take_sound">音声を分離</string>
     <string name="take_sound_speed">先に速度を1×にしてください</string>
@@ -272,6 +301,7 @@
     <string name="trash">ゴミ箱</string>
     <string name="trash_empty">ゴミ箱は空です。30日後に自動で消去されます。</string>
     <string name="trash_none">ゴミ箱は Android 11 以降で使えます。</string>
+    <string name="trash_text">30 日間はゴミ箱から復元できます。</string>
     <string name="undo">元に戻す</string>
     <string name="up_down">上下</string>
     <string name="update_allow_text">許可は一度だけです。戻ると更新が続きます。</string>
@@ -310,5 +340,8 @@
     </plurals>
     <plurals name="chosen">
         <item quantity="other">%d 件を選択中</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="other">%d 件をゴミ箱に移動しますか？</item>
     </plurals>
 </resources>

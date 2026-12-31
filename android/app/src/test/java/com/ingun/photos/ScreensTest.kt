@@ -83,6 +83,7 @@ class ScreensTest {
         }
         Robolectric.buildContentProvider(Phone::class.java).create("media")
         shadowOf(app as Application).grantPermissions(*Library.reads)
+        Groups.reload()
         Library.load(app)
         settle()
     }
@@ -177,5 +178,31 @@ class ScreensTest {
         val l = ArrayList((9..12).map { Uri.parse("content://media/external/images/media/$it") })
         val a = open<CollageActivity>(Intent().putParcelableArrayListExtra("uris", l))
         a.shot("collage-light")
+        for ((n, id) in listOf("shape" to R.string.shape, "border" to R.string.border, "background" to R.string.background)) {
+            a.tap(id); a.shot("collage-$n")
+        }
+        a.tap(R.string.blurred); a.shot("collage-blurred")
+        a.tap(R.string.filters); a.shot("collage-filters")
+    }
+
+    @Test fun ownAlbumsOnlyGroupPhotos() {
+        val before = items.size
+        val g = Groups.create("Trip", listOf(3L, 5L, 8L))
+        val a = open<MainActivity>()
+        a.tap(R.string.albums); a.shot("albums-own")
+        assertNotNull(a.find(a.getString(R.string.my_albums)))
+        a.tap("Trip, 3"); a.shot("album-own")
+        assertEquals("Nothing is copied", 0, added.size)
+        Groups.remove(g.id, listOf(5L)); settle()
+        assertEquals(listOf(3L, 8L), Groups.find(g.id)!!.items)
+        Groups.delete(g.id)
+        assertEquals("No photo was deleted", before, items.size)
+    }
+
+    @Test fun deletingAlwaysAsksFirst() {
+        val a = open<ViewerActivity>(picture(12, Intent.ACTION_VIEW))
+        a.tap(R.string.delete)
+        assertNotNull("The app asks before anything goes to the trash", a.find(a.resources.getQuantityString(R.plurals.trash_title, 1, 1)))
+        a.shot("delete-asks")
     }
 }

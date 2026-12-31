@@ -1,12 +1,14 @@
 package com.ingun.photos
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 /** Times are in microseconds throughout, as in the video library. */
 const val SECOND = 1_000_000L
 
-enum class Join { NONE, FADE, WHITE, ZOOM, SLIDE, SPIN }
+/** New kinds only ever go at the end. */
+enum class Join { NONE, FADE, WHITE, ZOOM, SLIDE, SPIN, UP, SHRINK }
 
 /** A piece of a film: part of a video, or a photo that stays for a while. */
 data class Clip(
@@ -54,7 +56,8 @@ data class Sound(
     val end get() = start + length
 }
 
-enum class Entry { NONE, FADE, RISE, POP, SPIN }
+/** How a title comes in and goes out. New kinds only ever go at the end. */
+enum class Entry { NONE, FADE, RISE, POP, SPIN, SLIDE, DROP, ZOOM, TYPE }
 
 /** Words or a sticker that show from [start] to [end]. */
 data class Title(val id: Int, val text: Words, val start: Long, val end: Long, val entry: Entry = Entry.FADE)
@@ -106,6 +109,35 @@ data class Film(
         return copy(clips = clips.toMutableList().apply { add(to, removeAt(from)) })
     }
 
+    /** Cuts away the part of the clip at [time] that comes before it; the same film if too little would be left. */
+    fun cutBefore(time: Long): Film {
+        val i = clipAt(time)
+        val c = clips.getOrNull(i) ?: return this
+        val into = time - startOf(i)
+        if (into < SHORTEST || c.length - into < SHORTEST) return this
+        return trim(c.id, true, into)
+    }
+
+    /** Cuts away the part of the clip at [time] that comes after it; the same film if too little would be left. */
+    fun cutAfter(time: Long): Film {
+        val i = clipAt(time)
+        val c = clips.getOrNull(i) ?: return this
+        val into = time - startOf(i)
+        if (into < SHORTEST || c.length - into < SHORTEST) return this
+        return trim(c.id, false, into - c.length)
+    }
+
+    /**
+     * Whether the film is one video that was only cut at its ends, and so can be written without decoding and encoding
+     * it again: its frames are copied as they are, which takes seconds and loses nothing.
+     */
+    val quick: Boolean
+        get() {
+            val c = clips.singleOrNull() ?: return false
+            return !c.photo && sounds.isEmpty() && titles.isEmpty() && c.speed == 1f && !c.flip &&
+                c.zoom == 1f && c.panX == 0f && c.panY == 0f && c.look.isPlain && (shape == Shape.FIRST || c.quarters == 0 && !c.fill && shape.ratio?.let { abs(it - c.w.toFloat() / c.h) < .01f } == true)
+        }
+
     /** Moves the start or the end of a clip by [by] on the timeline, as far as there is film. */
     fun trim(id: Int, start: Boolean, by: Long) = change(id) { c ->
         val d = (by * c.speed.toDouble()).toLong()
@@ -152,8 +184,11 @@ fun List<Triple<Long, Long, Join>>.at(time: Long): Pair<Float, Join>? {
     return null
 }
 
-/** How a title looks at one moment: how solid, how large, how far down as a part of the height, and how far turned. */
-class Pose(val alpha: Float, val scale: Float, val down: Float, val turn: Float)
+/**
+ * How a title looks at one moment: how solid, how large, how far down as a part of the height, how far turned,
+ * how far to the side as a part of the width, and how much of its text is written yet.
+ */
+class Pose(val alpha: Float, val scale: Float, val down: Float, val turn: Float, val side: Float = 0f, val part: Float = 1f)
 
 /** Null while the title is not there. */
 fun Title.pose(time: Long): Pose? {
@@ -168,5 +203,13 @@ fun Title.pose(time: Long): Pose? {
         Entry.RISE -> Pose(min(a, b), 1f, .12f * rest, 0f)
         Entry.POP -> Pose(min(1f, a * 2) * b, max(.05f, 1 - rest) * (1 + .15f * a * (1 - a) * 4), 0f, 0f)
         Entry.SPIN -> Pose(min(a, b), max(.05f, 1 - rest), 0f, -180 * rest)
+        Entry.SLIDE -> Pose(min(a * 2, 1f) * b, 1f, 0f, 0f, -.6f * rest + .6f * (1 - b) * (1 - b) * (1 - b))
+        Entry.DROP -> Pose(min(a, b), 1f, -.3f * rest, 0f)
+        Entry.ZOOM -> Pose(min(a, b), 1 + 2.5f * rest, 0f, 0f)
+        Entry.TYPE -> {
+            // The letters come one by one in the first part of the title's time, or in a second at most.
+            val typing = min(SECOND.toFloat(), (end - start) * .6f).coerceAtLeast(1f)
+            Pose(b, 1f, 0f, 0f, part = min(1f, (time - start) / typing))
+        }
     }
 }

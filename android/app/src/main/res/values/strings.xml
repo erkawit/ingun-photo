@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="added_to">Added to %1$s</string>
+    <string name="album_add">Add to album</string>
+    <string name="album_add_photos">Add photos</string>
+    <string name="album_delete">Delete album</string>
+    <string name="album_delete_text">Only the album goes. Its photos and videos stay on the phone.</string>
+    <string name="album_delete_title">Delete the album “%1$s”?</string>
+    <string name="album_empty">Tap + to add photos and videos. They stay where they are: an album only groups them.</string>
+    <string name="album_remove">Remove from album</string>
     <string name="app_name" translatable="false">IngUn Photos</string>
     <string name="about">About</string>
     <string name="about_size">about %1$s</string>
@@ -36,6 +44,7 @@
     <string name="close">Close</string>
     <string name="collage">Collage</string>
     <string name="collage_count">Choose 2 to 9 photos</string>
+    <string name="collage_hint">Tap a photo to change it. Hold it to swap it with another.</string>
     <string name="collage_text">2 to 9 photos on one sheet</string>
     <string name="color">Color</string>
     <string name="color_mix">Color mix</string>
@@ -43,10 +52,12 @@
     <string name="compare_hint">Hold the button to see the photo before your changes</string>
     <string name="comparing">Comparing files…</string>
     <string name="contrast">Contrast</string>
-    <string name="copy_to">Copy to album</string>
+    <string name="copy_to">Copy to folder</string>
     <string name="create">Create</string>
     <string name="crop">Crop</string>
     <string name="curves">Curves</string>
+    <string name="cut_end">Cut end</string>
+    <string name="cut_start">Cut start</string>
     <string name="cyan">Cyan</string>
     <string name="dark">Dark</string>
     <string name="date">Date</string>
@@ -60,6 +71,7 @@
     <string name="default_yes">Always with this app</string>
     <string name="delete">Delete</string>
     <string name="delete_forever">Delete forever</string>
+    <string name="delete_forever_text">They cannot be brought back.</string>
     <string name="delete_no_trash">This version of Android has no trash, so they cannot be brought back.</string>
     <string name="details">Details</string>
     <string name="done">Done</string>
@@ -115,24 +127,31 @@
     <string name="font">Font</string>
     <string name="for_all">Use for all clips</string>
     <string name="free">Free</string>
+    <string name="freeze">Freeze frame</string>
     <string name="full_size">Full size</string>
     <string name="gap">Gap</string>
     <string name="get_app">Get the app</string>
+    <string name="glow">Glow</string>
+    <string name="gradient">Gradient</string>
     <string name="grain">Grain</string>
     <string name="green">Green</string>
     <string name="heal">Remove spots</string>
     <string name="heal_hint">Tap a spot to remove it. Enlarge with two fingers.</string>
+    <string name="hevc_slower">HEVC files are smaller but take longer to write on many phones.</string>
     <string name="hide">Mosaic</string>
     <string name="hide_hint">Paint over what others should not see</string>
     <string name="highlights">Highlights</string>
     <string name="hue">Hue</string>
     <string name="installed">Installed</string>
     <string name="join_fade">Fade</string>
+    <string name="join_shrink">Shrink</string>
     <string name="join_slide">Slide</string>
     <string name="join_spin">Spin</string>
+    <string name="join_up">Slide up</string>
     <string name="join_white">Flash</string>
     <string name="join_zoom">Zoom</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="keep_working">Keep editing meanwhile</string>
     <string name="language">Language</string>
     <string name="large">Large files</string>
     <string name="last_clip">A film needs at least one clip</string>
@@ -162,14 +181,18 @@
     <string name="more">More</string>
     <string name="mosaic">Mosaic</string>
     <string name="motion">Motion</string>
+    <string name="motion_drop">Drop</string>
     <string name="motion_pop">Pop</string>
     <string name="motion_rise">Rise</string>
-    <string name="move_to">Move to album</string>
+    <string name="motion_type">Typewriter</string>
+    <string name="move_to">Move to folder</string>
     <string name="moving">GIF and WebP</string>
     <string name="music">Music</string>
+    <string name="my_albums">My albums</string>
     <string name="name">Name</string>
     <string name="neon">Neon</string>
     <string name="new_album">New album</string>
+    <string name="new_folder">New folder</string>
     <string name="next">Next</string>
     <string name="no_app">No app on this phone can do that</string>
     <string name="no_duplicates">No duplicates</string>
@@ -209,11 +232,14 @@
     <string name="quality_high">Best</string>
     <string name="quality_low">Small file</string>
     <string name="quality_normal">Normal</string>
+    <string name="quick_save">Original · fast</string>
+    <string name="quick_text">The video was only cut, so it is copied without encoding it again: saved in seconds, with nothing lost.</string>
     <string name="rectangle">Rectangle</string>
     <string name="red">Red</string>
     <string name="redo">Redo</string>
     <string name="rename">Rename</string>
     <string name="replace">Replace the original</string>
+    <string name="replace_photo">Replace</string>
     <string name="replace_text">The photo as it was cannot be brought back.</string>
     <string name="replace_title">Replace the original?</string>
     <string name="reset">Reset</string>
@@ -252,6 +278,7 @@
     <string name="some_failed">Some files could not be changed</string>
     <string name="some_unreadable">Some files could not be read and were left out</string>
     <string name="sound">Sound</string>
+    <string name="spacing">Letter spacing</string>
     <string name="speed">Speed</string>
     <string name="split">Split</string>
     <string name="split_hint">Move the line further from the end of the clip, then split</string>
@@ -260,6 +287,8 @@
     <string name="straighten">Straighten</string>
     <string name="strength">Strength</string>
     <string name="style">Style</string>
+    <string name="style_for_all">Style for all</string>
+    <string name="styles">Styles</string>
     <string name="system">Same as the phone</string>
     <string name="take_sound">Detach sound</string>
     <string name="take_sound_speed">Set the speed to 1× first</string>
@@ -273,6 +302,7 @@
     <string name="trash">Trash</string>
     <string name="trash_empty">The trash is empty. Android clears items after 30 days.</string>
     <string name="trash_none">The trash needs Android 11 or later.</string>
+    <string name="trash_text">You can restore them from the trash for 30 days.</string>
     <string name="undo">Undo</string>
     <string name="up_down">Up and down</string>
     <string name="update_allow_text">Android asks for this once. Come back here afterwards and the update goes on.</string>
@@ -313,5 +343,9 @@
     <plurals name="chosen">
         <item quantity="one">%d selected</item>
         <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="one">Move %d item to the trash?</item>
+        <item quantity="other">Move %d items to the trash?</item>
     </plurals>
 </resources>

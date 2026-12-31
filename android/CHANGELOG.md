@@ -1,3 +1,12 @@
+# IngUn Photos 1.1.0
+
+- **Deleting:** the app asks every time before anything goes to the trash or is deleted forever, also when Android itself no longer asks.
+- **Albums of your own:** make one on the Albums page and add photos and videos to it, then or later. An album only groups them: nothing is copied or moved, so other apps see them as before.
+- **Collage:** more layouts, 2:3 and 3:2, a border apart from the gaps, shadows, gradient and blurred backgrounds, a filter for all photos, and for each photo: replace, rotate, flip and fit.
+- **Text:** 16 ready-made styles, 6 more fonts that write Thai, size and letter spacing, color gradients, glow and outline thickness, in the photo editor and the video editor.
+- **Video editor:** cut the start or the end of a clip at the line in one tap, freeze a frame, 4 more ways for titles to come in (slide, drop, zoom and typewriter), 2 more transitions, and one style for all titles.
+- **Saving videos:** a video that was only cut is copied without encoding it again, in seconds and with nothing lost. Other films are offered at the size of their first clip, and you can keep editing while they are written.
+
 # IngUn Photos 1.0.0
 
 The first version for Android.

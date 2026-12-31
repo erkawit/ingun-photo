@@ -216,6 +216,7 @@ class ViewerActivity : Screen() {
         if (m.video) s.item(R.drawable.ic_photo, getString(R.string.save_frame)) { frame(m) }
         if (m.video) s.item(R.drawable.ic_media, getString(R.string.play_media)) { Partners.play(this, m) }
         s.item(R.drawable.ic_rename, getString(R.string.rename)) { rename(m) }
+        s.item(R.drawable.ic_album, getString(R.string.album_add)) { Actions.group(this, listOf(m)) {} }
         s.item(R.drawable.ic_move, getString(R.string.move_to)) { Actions.move(this, listOf(m)) {} }
         s.item(R.drawable.ic_copy, getString(R.string.copy_to)) { Actions.copy(this, listOf(m)) {} }
         if (!m.video) s.item(R.drawable.ic_wallpaper, getString(R.string.use_as)) { Partners.wallpaper(this, m) }
