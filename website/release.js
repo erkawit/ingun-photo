@@ -2,15 +2,15 @@
 // published: false hides every download link and shows "in testing". Set it to true once the files are on the release.
 // Links name the version, because releases/latest breaks while a new release has no files yet.
 window.RELEASE = {
-  published: false,
+  published: true,
   repo: "https://github.com/erkawit/ingun-photo",
-  version: "",
-  sums: "",
+  version: "1.1.0",
+  sums: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.0/IngUn-Photos.apk.sha256",
   // url: the download, alt: a second kind of file, altName: what to call it, requires: the lowest system version
   windows: { url: "", alt: "", altName: "", size: "", requires: "Windows 10 1809+, 64-bit" },
   mac: { url: "", alt: "", altName: "", size: "", requires: "macOS 12+, Apple / Intel" },
   linux: { url: "", alt: "", altName: "", size: "", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
-  android: { url: "", alt: "", altName: "", size: "", requires: "Android 8.0+" },
+  android: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.0/IngUn-Photos.apk", alt: "", altName: "", size: "2.3 MB", requires: "Android 8.0+" },
   // What the apps do. The table shows once there are rows.
   // [Thai, English, Windows, Mac, Linux, Android]: true, false or "untested" (built, not tried yet).
   features: [
