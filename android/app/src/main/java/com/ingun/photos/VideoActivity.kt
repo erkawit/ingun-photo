@@ -277,12 +277,7 @@ class VideoActivity : Screen() {
         if (c != null || t != null || s != null) add(R.drawable.ic_back, R.string.back) { line.chosen = 0; part = ""; stage.follow(); menu() }
         when {
             c != null -> {
-                if (part != "join") {
-                    add(R.drawable.ic_split, R.string.split) { split() }
-                    add(R.drawable.ic_trim_start, R.string.cut_start) { cut(true) }
-                    add(R.drawable.ic_trim_end, R.string.cut_end) { cut(false) }
-                    if (!c.photo) add(R.drawable.ic_freeze, R.string.freeze) { freeze(c) }
-                }
+                if (part != "join") add(R.drawable.ic_split, R.string.split) { split() }
                 if (!c.photo) add(R.drawable.ic_speed, R.string.speed, part == "speed") { open("speed") } else add(R.drawable.ic_time, R.string.length, part == "length") { open("length") }
                 if (!c.photo && c.sound) add(R.drawable.ic_sound, R.string.volume, part == "volume") { open("volume") }
                 add(R.drawable.ic_filter, R.string.filters, part == "filter") { open("filter") }
@@ -291,6 +286,9 @@ class VideoActivity : Screen() {
                 if (film.clips.last().id != c.id) add(R.drawable.ic_join, R.string.changeover, part == "join") { open("join") }
                 add(R.drawable.ic_copy, R.string.duplicate) { commit(film.twice(c.id)) }
                 if (!c.photo && c.sound) add(R.drawable.ic_music, R.string.take_sound) { takeSound(c) }
+                add(R.drawable.ic_trim_start, R.string.cut_start) { cut(true) }
+                add(R.drawable.ic_trim_end, R.string.cut_end) { cut(false) }
+                if (!c.photo) add(R.drawable.ic_freeze, R.string.freeze) { freeze(c) }
                 add(R.drawable.ic_delete, R.string.delete) { if (film.clips.size == 1) say(R.string.last_clip) else { commit(film.without(c.id)); line.chosen = 0 } }
                 clipPanel(c)
             }

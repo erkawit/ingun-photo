@@ -48,13 +48,14 @@ tap "$(w สร้างสรรค์ Create)"; shot 05-create-light
 tap "$(w หารูปซ้ำ 'Find duplicates')"; shot 06-duplicates-light 3
 adb shell am force-stop $P
 
-# A favorite, and the trash. From Android 11 on, the phone itself asks before the trash,
+# A favorite, and the trash. The app always asks before the trash; from Android 11 on, the phone itself asks after it,
 # but Android 12 and later let an app that may read the pictures mark favorites without asking.
 N=$(id_of images snow)
 adb shell am start -W -a android.intent.action.VIEW -d content://media/external/images/media/$N -t image/webp -p $P; sleep 3
 tap "$(w เพิ่มในรายการโปรด 'Add to favorites')"
 see "$(w นำออกจากรายการโปรด 'Remove from favorites')"; shot 07-favorite 0
-tap "$(w ลบ Delete)"; shot 08-delete-asks 1; tap --last "$([ "$SDK" -ge 30 ] && echo Allow || echo Delete)"; sleep 2
+tap "$(w ลบ Delete)"; shot 08-delete-asks 1; see "$(w ถังขยะ trash)"; tap --last "$(w ลบ Delete)"
+if [ "$SDK" -ge 30 ]; then shot 09-delete-system 1; tap --last Allow; fi; sleep 2
 [ -z "$(id_of images snow)" ] || gone
 adb shell am force-stop $P
 
