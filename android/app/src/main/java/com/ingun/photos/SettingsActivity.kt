@@ -90,7 +90,7 @@ class SettingsActivity : Screen() {
 
     private fun licenses() {
         val s = Sheet(this, getString(R.string.licenses))
-        s.pad(text("AndroidX, Media3, Material Symbols: Apache License 2.0\nGuava: Apache License 2.0\nKotlin: Apache License 2.0\nAnuphan: SIL Open Font License 1.1, Cadson Demak", 14f))
+        s.pad(text("AndroidX, Media3, Material Symbols: Apache License 2.0\nGuava: Apache License 2.0\nKotlin: Apache License 2.0\nAnuphan, Kanit, Mitr, Sriracha, Itim, Chonburi, Charm: SIL Open Font License 1.1, Cadson Demak", 14f))
         s.show()
     }
 }

@@ -12,11 +12,30 @@ object Actions {
         Intent(a, if (m.video) VideoActivity::class.java else EditorActivity::class.java).setDataAndType(m.uri, m.mime),
     )
 
-    /** Asks for an album; a new one is made by its first picture. */
-    fun album(a: Screen, title: Int, films: Boolean, pick: (String) -> Unit) {
-        val s = Sheet(a, a.getString(title))
+    /** Puts pictures into an album of the person's own, which only groups them: nothing is copied or moved. */
+    fun group(a: Screen, l: List<Media>, done: () -> Unit) {
+        if (l.isEmpty()) return
+        val ids = l.map { it.id }
+        val s = Sheet(a, a.getString(R.string.album_add))
         s.item(R.drawable.ic_add, a.getString(R.string.new_album)) {
             a.prompt(a.getString(R.string.new_album), "") { n ->
+                if (Groups.clean(n).isEmpty()) return@prompt
+                val g = Groups.create(n, ids)
+                a.say(a.getString(R.string.added_to, g.name)); done()
+            }
+        }
+        for (g in Groups.all) {
+            val inside = ids.count { it in g.items }
+            s.item(R.drawable.ic_album, g.name, if (inside == ids.size) "✓" else null) { Groups.add(g.id, ids); a.say(a.getString(R.string.added_to, g.name)); done() }
+        }
+        s.show()
+    }
+
+    /** Asks for a folder; a new one is made by its first picture. */
+    fun album(a: Screen, title: Int, films: Boolean, pick: (String) -> Unit) {
+        val s = Sheet(a, a.getString(title))
+        s.item(R.drawable.ic_add, a.getString(R.string.new_folder)) {
+            a.prompt(a.getString(R.string.new_folder), "") { n ->
                 val clean = n.trim().replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "_").trimStart('.')
                 if (clean.isNotEmpty()) pick((if (films) "DCIM/" else "Pictures/") + clean)
             }
@@ -37,6 +56,7 @@ object Actions {
     fun more(a: Screen, l: List<Media>, done: () -> Unit) {
         val s = Sheet(a)
         val photos = l.filter { !it.video }
+        s.item(R.drawable.ic_album, a.getString(R.string.album_add)) { group(a, l, done) }
         s.item(R.drawable.ic_move, a.getString(R.string.move_to)) { move(a, l, done) }
         s.item(R.drawable.ic_copy, a.getString(R.string.copy_to)) { copy(a, l, done) }
         val on = !l.all { it.favorite }

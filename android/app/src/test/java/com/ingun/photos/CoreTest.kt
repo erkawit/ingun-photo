@@ -188,4 +188,88 @@ class CoreTest {
         assertEquals(sum, sumOf("$sum  IngUn-Photos.apk\n", "IngUn-Photos.apk"))
         assertNull(sumOf("$sum  Other.apk\n", "IngUn-Photos.apk"))
     }
+
+    @Test fun quickCutsKeepTheLine() {
+        // Cut before 3 seconds into the first clip: it now starts 3 seconds later.
+        assertEquals(3 * SECOND, film.cutBefore(3 * SECOND).clips[0].from)
+        assertEquals(10 * SECOND, film.cutBefore(3 * SECOND).clips[0].to)
+        // Cut after 12 seconds: the photo, 2 seconds in, is now 2 seconds long.
+        assertEquals(2 * SECOND, film.cutAfter(12 * SECOND).clips[1].length)
+        // On a clip at twice the speed, 1 second on the timeline is 2 seconds of the video.
+        assertEquals(2 * SECOND, film.cutBefore(14 * SECOND).clips[2].from)
+        assertEquals(6 * SECOND, film.cutAfter(16 * SECOND).clips[2].to)
+        // Too near an end, nothing changes.
+        assertSame(film, film.cutBefore(10 * SECOND + 10))
+        assertSame(film, film.cutAfter(SECOND / 20))
+    }
+
+    @Test fun onlyAVideoThatWasOnlyCutIsCopiedAsItIs() {
+        val one = Film(listOf(Clip(1, "a", false, 10 * SECOND, w = 1920, h = 1080)))
+        assertTrue(one.quick)
+        assertTrue(one.cutBefore(2 * SECOND).cutAfter(5 * SECOND).quick)
+        assertTrue(one.copy(muted = true).quick)
+        assertTrue(one.change(1) { it.copy(quarters = 1) }.quick)
+        assertFalse(film.quick)
+        assertFalse(one.change(1) { it.copy(speed = 2f) }.quick)
+        assertFalse(one.change(1) { it.copy(look = Look(filter = "mono")) }.quick)
+        assertFalse(one.change(1) { it.copy(zoom = 1.5f) }.quick)
+        assertFalse(one.copy(titles = listOf(Title(9, Words("Hi"), 0, SECOND))).quick)
+        assertFalse(one.copy(shape = Shape.SQUARE).quick)
+        assertTrue(one.copy(shape = Shape.WIDE).quick)
+        assertFalse(Film(listOf(Clip(1, "a", true, 3 * SECOND))).quick)
+    }
+
+    @Test fun everyTitleMotionComesInAndGoesOut() {
+        for (e in Entry.values()) {
+            val t = Title(1, Words("Hello"), SECOND, 4 * SECOND, e)
+            assertNull(t.pose(SECOND - 1)); assertNull(t.pose(4 * SECOND))
+            val mid = t.pose(2 * SECOND + SECOND / 2)!!
+            assertEquals("$e", 1f, mid.alpha, .01f)
+            assertEquals("$e", 1f, mid.part, .01f)
+            assertEquals("$e", 0f, mid.side, .01f)
+        }
+        val typing = Title(1, Words("Hello"), 0, 4 * SECOND, Entry.TYPE)
+        assertTrue(typing.pose(SECOND / 4)!!.part < .5f)
+        assertEquals(1f, typing.pose(2 * SECOND)!!.part, .001f)
+        assertTrue(Title(1, Words("Hi"), 0, 4 * SECOND, Entry.SLIDE).pose(50_000)!!.side < 0)
+    }
+
+    @Test fun stylesChangeOnlyTheLook() {
+        val w = Words("สวัสดี", x = .2f, y = .7f, size = .2f, turn = 15f)
+        for (st in Words.STYLES) {
+            val s = w.styled(st)
+            assertEquals(w.text, s.text); assertEquals(w.x, s.x, 0f); assertEquals(w.y, s.y, 0f); assertEquals(w.size, s.size, 0f); assertEquals(w.turn, s.turn, 0f)
+            assertEquals(st.color, s.color); assertEquals(st.font, s.font)
+        }
+        assertEquals(Words.STYLES.size, Words.STYLES.toSet().size)
+    }
+
+    @Test fun ownAlbumsAreKeptAsText() {
+        val l = listOf(Group(2, "Trip to Chiang Mai", listOf(5, 3, 9)), Group(1, "", emptyList()), Group(7, "เที่ยว\tทะเล\nปี 2026", listOf(1)))
+        val back = Groups.read(Groups.write(l))
+        assertEquals(3, back.size)
+        assertEquals(l[0], back[0]); assertEquals(l[1], back[1])
+        assertEquals("เที่ยว ทะเล ปี 2026", back[2].name)
+        assertEquals(listOf(1L), back[2].items)
+        assertEquals(emptyList<Group>(), Groups.read(""))
+        assertEquals(listOf(5L, 3L, 9L, 4L), l[0].with(listOf(3, 4, 4)).items)
+        assertEquals(listOf(5L), l[0].without(listOf(3, 9, 12)).items)
+    }
+
+    @Test fun collageLayoutsFillTheSheetWithoutOverlapping() {
+        for ((n, layouts) in Layouts.all) {
+            assertTrue(layouts.isNotEmpty())
+            layouts.forEachIndexed { k, boxes ->
+                assertEquals("$n/$k", n, boxes.size)
+                for (b in boxes) assertTrue("$n/$k $b", b.l >= -1e-4f && b.t >= -1e-4f && b.r <= 1.0001f && b.b <= 1.0001f && b.w > .05f && b.h > .05f)
+                assertEquals("$n/$k", 1f, boxes.sumOf { (it.w * it.h).toDouble() }.toFloat(), .002f)
+                for (i in boxes.indices) for (j in i + 1 until boxes.size) {
+                    val a = boxes[i]; val c = boxes[j]
+                    val over = maxOf(0f, minOf(a.r, c.r) - maxOf(a.l, c.l)) * maxOf(0f, minOf(a.b, c.b) - maxOf(a.t, c.t))
+                    assertTrue("$n/$k $a $c", over < 1e-4f)
+                }
+            }
+            assertEquals("No layout twice for $n", layouts.size, layouts.map { l -> l.map { listOf(Math.round(it.l * 100), Math.round(it.t * 100), Math.round(it.r * 100), Math.round(it.b * 100)) }.toSet() }.toSet().size)
+        }
+    }
 }

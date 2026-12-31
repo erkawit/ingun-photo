@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
@@ -25,9 +26,10 @@ import androidx.media3.transformer.VideoEncoderSettings
 import java.io.File
 
 /** Writes a finished film. It goes on while the person uses other apps. */
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalApi::class)
 class Export : Service() {
-    class Job(val film: Film, val short: Int, val bitrate: Int, val smaller: Boolean, val name: String)
+    /** [quick] copies a video that was only cut, as [Film.quick] says, and needs no size, bitrate or kind. */
+    class Job(val film: Film, val short: Int, val bitrate: Int, val smaller: Boolean, val name: String, val quick: Boolean = false)
 
     private var transformer: Transformer? = null
     private var file: File? = null
@@ -52,22 +54,32 @@ class Export : Service() {
         val (w, h) = job.film.size(job.short)
         val out = File(cacheDir, "film-${System.nanoTime()}.mp4")
         file = out
-        val encoders = DefaultEncoderFactory.Builder(this).setEnableFallback(true).setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(job.bitrate).build()).build()
-        val t = Transformer.Builder(this)
-            .setVideoMimeType(if (job.smaller) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264)
-            .setAudioMimeType(MimeTypes.AUDIO_AAC)
-            .setEncoderFactory(encoders)
-            .addListener(object : Transformer.Listener {
-                override fun onCompleted(c: Composition, r: ExportResult) = keep(out, job.name)
-                override fun onError(c: Composition, r: ExportResult, e: ExportException) { Log.e("Export", e.errorCodeName, e); out.delete(); end(State.Failed(e.errorCodeName)) }
-            }).build()
+        val listener = object : Transformer.Listener {
+            override fun onCompleted(c: Composition, r: ExportResult) = keep(out, job.name)
+            override fun onError(c: Composition, r: ExportResult, e: ExportException) { Log.e("Export", e.errorCodeName, e); out.delete(); end(State.Failed(e.errorCodeName)) }
+        }
+        val t = if (job.quick) {
+            // Nothing is asked of the encoder, so the frames are copied as they are, in the kind of video they already are;
+            // only the frames between a cut and the next key frame are encoded again, and only if the cut falls between key frames.
+            Transformer.Builder(this)
+                .setEncoderFactory(DefaultEncoderFactory.Builder(this).setEnableFallback(true).build())
+                .experimentalSetTrimOptimizationEnabled(true)
+                .addListener(listener).build()
+        } else {
+            val encoders = DefaultEncoderFactory.Builder(this).setEnableFallback(true).setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(job.bitrate).build()).build()
+            Transformer.Builder(this)
+                .setVideoMimeType(if (job.smaller) MimeTypes.VIDEO_H265 else MimeTypes.VIDEO_H264)
+                .setAudioMimeType(MimeTypes.AUDIO_AAC)
+                .setEncoderFactory(encoders)
+                .addListener(listener).build()
+        }
         transformer = t
         work.execute {
             // Pictures in titles are read before the first frame needs them.
             job.film.titles.forEach { Draw.prepare(this, it.text.picture) }
             main.post {
                 if (transformer !== t) return@post
-                runCatching { t.start(Movie.build(job.film, w, h, true), out.path) }.onFailure { Log.e("Export", "start", it); end(State.Failed("${it.message}")) }
+                runCatching { t.start(if (job.quick) Movie.plain(job.film) else Movie.build(job.film, w, h, true), out.path) }.onFailure { Log.e("Export", "start", it); end(State.Failed("${it.message}")) }
                 main.post(tick)
             }
         }

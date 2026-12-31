@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -86,7 +87,9 @@ data class Edits(
 object Draw {
     val fonts by lazy {
         listOf(Fonts.regular, Fonts.bold, Typeface.create("serif", Typeface.NORMAL), Typeface.create("serif", Typeface.BOLD_ITALIC), Typeface.create("monospace", Typeface.NORMAL),
-            Typeface.create("sans-serif-condensed", Typeface.BOLD), Typeface.create("casual", Typeface.NORMAL), Typeface.create("cursive", Typeface.NORMAL), Typeface.create("sans-serif-black", Typeface.NORMAL))
+            Typeface.create("sans-serif-condensed", Typeface.BOLD), Typeface.create("casual", Typeface.NORMAL), Typeface.create("cursive", Typeface.NORMAL), Typeface.create("sans-serif-black", Typeface.NORMAL)) +
+            // Fonts of Google Fonts that write Thai as well, under the SIL Open Font License. New ones only ever go at the end.
+            listOf(R.font.kanit_bold, R.font.mitr_medium, R.font.sriracha, R.font.itim, R.font.chonburi, R.font.charm_bold).map { runCatching { App.it.resources.getFont(it) }.getOrDefault(Fonts.bold) }
     }
 
     private val pictures = HashMap<String, Bitmap?>()
@@ -104,7 +107,7 @@ object Draw {
     private class Set(val lines: StaticLayout, val paint: TextPaint, val w: Float, val h: Float)
 
     private fun set(t: Words, short: Float): Set {
-        val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { textSize = max(1f, t.size * short); typeface = fonts[t.font.coerceIn(fonts.indices)] }
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { textSize = max(1f, t.size * short); typeface = fonts[t.font.coerceIn(fonts.indices)]; letterSpacing = t.spacing }
         val w = t.text.split('\n').maxOf { Layout.getDesiredWidth(it, p) }
         val l = StaticLayout.Builder.obtain(t.text, 0, t.text.length, p, max(1, Math.ceil(w.toDouble()).toInt() + 1))
             .setAlignment(when (t.align) { 0 -> Layout.Alignment.ALIGN_NORMAL; 2 -> Layout.Alignment.ALIGN_OPPOSITE; else -> Layout.Alignment.ALIGN_CENTER }).setIncludePad(false).build()
@@ -132,14 +135,57 @@ object Draw {
         if (a < 255) c.saveLayerAlpha(RectF(-w, -h, w, h), a) else c.save()
         if (t.back != 0) c.drawRoundRect(RectF(-w / 2, -h / 2, w / 2, h / 2), size * .25f, size * .25f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = t.back })
         c.translate(-s.w / 2, -s.h / 2)
+        if (t.glow != 0) {
+            // The letters in the colour of the light, with the light around them; the letters themselves come on top.
+            s.paint.color = t.glow
+            s.paint.setShadowLayer(size * .3f, 0f, 0f, t.glow)
+            s.lines.draw(c); s.lines.draw(c)
+            s.paint.clearShadowLayer()
+        }
         if (t.outline != 0) {
-            s.paint.style = Paint.Style.STROKE; s.paint.strokeWidth = size * .16f; s.paint.strokeJoin = Paint.Join.ROUND; s.paint.color = t.outline
+            s.paint.style = Paint.Style.STROKE; s.paint.strokeWidth = size * .16f * t.thick; s.paint.strokeJoin = Paint.Join.ROUND; s.paint.color = t.outline
             s.lines.draw(c)
             s.paint.style = Paint.Style.FILL
         }
         if (t.shadow) s.paint.setShadowLayer(size * .12f, size * .04f, size * .06f, 0xB0000000.toInt())
-        s.paint.color = t.color
+        if (t.color2 != 0) {
+            s.paint.color = 0xFF000000.toInt()
+            s.paint.shader = LinearGradient(0f, 0f, 0f, s.h, t.color, t.color2, Shader.TileMode.CLAMP)
+        } else s.paint.color = t.color
         s.lines.draw(c)
+        s.paint.shader = null
+        c.restore()
+    }
+
+    /** Where each letter of [s] ends, as a reader sees letters: a Thai vowel or tone mark stays with its consonant. */
+    private fun ends(s: String): List<Int> {
+        val b = java.text.BreakIterator.getCharacterInstance()
+        b.setText(s)
+        val out = ArrayList<Int>()
+        b.first()
+        var e = b.next()
+        while (e != java.text.BreakIterator.DONE) { out.add(e); e = b.next() }
+        return out
+    }
+
+    /** How many letters of [t] show when [part] of it is written; all of them at 1. */
+    fun letters(t: Words, part: Float): Int {
+        val n = ends(t.text).size
+        return if (part >= 1f) n else (n * part).toInt().coerceIn(0, n)
+    }
+
+    /** Draws the first [letters] letters of a label, where they are in the whole label, around 0, 0. */
+    fun typed(c: Canvas, t: Words, short: Float, letters: Int, alpha: Float = 1f) {
+        val e = ends(t.text)
+        if (t.picture.isNotEmpty() || letters >= e.size) return words(c, t, short, alpha)
+        if (letters <= 0) return
+        val part = t.copy(text = t.text.substring(0, e[letters - 1]))
+        val (fw, fh) = measure(t, short)
+        val (pw, ph) = measure(part, short)
+        c.save()
+        // The first letters stay where they are in the whole text; the others are added after them.
+        c.translate((pw - fw) / 2, (ph - fh) / 2)
+        words(c, part, short, alpha)
         c.restore()
     }
 

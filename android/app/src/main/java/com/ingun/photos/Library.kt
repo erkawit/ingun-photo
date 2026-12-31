@@ -145,9 +145,13 @@ object Library {
 
     // What changes files. Since Android 11 the system asks the person itself, for all of them at once.
 
+    // Every delete is asked about here first, also when the person let the app manage media and Android itself no longer asks.
+
     fun trash(a: Screen, l: List<Media>, done: () -> Unit) = when {
         l.isEmpty() -> Unit
-        Build.VERSION.SDK_INT >= 30 -> system(a, MediaStore.createTrashRequest(a.contentResolver, l.map { it.uri }, true), done)
+        Build.VERSION.SDK_INT >= 30 -> a.confirm(a.resources.getQuantityString(R.plurals.trash_title, l.size, l.size), a.getString(R.string.trash_text), a.getString(R.string.delete)) {
+            system(a, MediaStore.createTrashRequest(a.contentResolver, l.map { it.uri }, true), done)
+        }
         else -> a.confirm(a.resources.getQuantityString(R.plurals.delete_title, l.size, l.size), a.getString(R.string.delete_no_trash), a.getString(R.string.delete)) { old(a, l, done) }
     }
 
@@ -156,7 +160,10 @@ object Library {
     }
 
     fun delete(a: Screen, l: List<Media>, done: () -> Unit) {
-        if (Build.VERSION.SDK_INT >= 30 && l.isNotEmpty()) system(a, MediaStore.createDeleteRequest(a.contentResolver, l.map { it.uri }), done)
+        if (Build.VERSION.SDK_INT < 30 || l.isEmpty()) return
+        a.confirm(a.resources.getQuantityString(R.plurals.delete_title, l.size, l.size), a.getString(R.string.delete_forever_text), a.getString(R.string.delete_forever)) {
+            system(a, MediaStore.createDeleteRequest(a.contentResolver, l.map { it.uri }), done)
+        }
     }
 
     fun favorite(a: Screen, l: List<Media>, on: Boolean, done: () -> Unit) {

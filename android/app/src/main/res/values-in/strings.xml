@@ -5,7 +5,15 @@
     <string name="about_text">Oleh IngUn Soft Tech. Lisensi sumber terbuka</string>
     <string name="add_clips">Tambah klip</string>
     <string name="add_text">Tambah teks</string>
+    <string name="added_to">Ditambahkan ke %1$s</string>
     <string name="adjust">Sesuaikan</string>
+    <string name="album_add">Tambahkan ke album</string>
+    <string name="album_add_photos">Tambah foto</string>
+    <string name="album_delete">Hapus album</string>
+    <string name="album_delete_text">Hanya albumnya yang dihapus. Foto dan videonya tetap ada di ponsel.</string>
+    <string name="album_delete_title">Hapus album “%1$s”?</string>
+    <string name="album_empty">Ketuk + untuk menambahkan foto dan video. File tetap di tempatnya; album hanya mengelompokkannya.</string>
+    <string name="album_remove">Keluarkan dari album</string>
     <string name="albums">Album</string>
     <string name="align">Rata</string>
     <string name="all">Semua</string>
@@ -35,6 +43,7 @@
     <string name="close">Tutup</string>
     <string name="collage">Kolase</string>
     <string name="collage_count">Pilih 2 sampai 9 foto</string>
+    <string name="collage_hint">Ketuk foto untuk mengubahnya. Tahan untuk menukarnya dengan foto lain.</string>
     <string name="collage_text">2 sampai 9 foto dalam satu lembar</string>
     <string name="color">Warna</string>
     <string name="color_mix">Campuran warna</string>
@@ -42,10 +51,12 @@
     <string name="compare_hint">Tahan tombol untuk melihat foto sebelum diubah</string>
     <string name="comparing">Membandingkan file…</string>
     <string name="contrast">Kontras</string>
-    <string name="copy_to">Salin ke album</string>
+    <string name="copy_to">Salin ke folder</string>
     <string name="create">Buat</string>
     <string name="crop">Pangkas</string>
     <string name="curves">Kurva</string>
+    <string name="cut_end">Potong akhir</string>
+    <string name="cut_start">Potong awal</string>
     <string name="cyan">Sian</string>
     <string name="dark">Gelap</string>
     <string name="date">Tanggal</string>
@@ -59,6 +70,7 @@
     <string name="default_yes">Selalu dengan aplikasi ini</string>
     <string name="delete">Hapus</string>
     <string name="delete_forever">Hapus permanen</string>
+    <string name="delete_forever_text">Tidak bisa dikembalikan lagi.</string>
     <string name="delete_no_trash">Versi Android ini tidak punya sampah, jadi tidak bisa dikembalikan.</string>
     <string name="details">Detail</string>
     <string name="done">Selesai</string>
@@ -114,24 +126,31 @@
     <string name="font">Fon</string>
     <string name="for_all">Pakai untuk semua klip</string>
     <string name="free">Bebas</string>
+    <string name="freeze">Bekukan</string>
     <string name="full_size">Ukuran penuh</string>
     <string name="gap">Jarak</string>
     <string name="get_app">Dapatkan aplikasi</string>
+    <string name="glow">Pendar</string>
+    <string name="gradient">Gradasi</string>
     <string name="grain">Butiran</string>
     <string name="green">Hijau</string>
     <string name="heal">Hapus noda</string>
     <string name="heal_hint">Ketuk noda untuk menghapusnya. Perbesar dengan dua jari.</string>
+    <string name="hevc_slower">HEVC menghasilkan file lebih kecil, tetapi di banyak ponsel butuh waktu lebih lama.</string>
     <string name="hide">Mosaik</string>
     <string name="hide_hint">Sapukan pada bagian yang ingin disembunyikan</string>
     <string name="highlights">Sorotan</string>
     <string name="hue">Rona</string>
     <string name="installed">Terpasang</string>
     <string name="join_fade">Memudar</string>
+    <string name="join_shrink">Mengecil</string>
     <string name="join_slide">Geser</string>
     <string name="join_spin">Putar</string>
+    <string name="join_up">Geser ke atas</string>
     <string name="join_white">Kilat</string>
     <string name="join_zoom">Zoom</string>
     <string name="keep_editing">Lanjut mengedit</string>
+    <string name="keep_working">Lanjut mengedit sambil menunggu</string>
     <string name="language">Bahasa</string>
     <string name="large">File besar</string>
     <string name="last_clip">Film perlu setidaknya satu klip</string>
@@ -161,14 +180,18 @@
     <string name="more">Lainnya</string>
     <string name="mosaic">Mosaik</string>
     <string name="motion">Gerakan</string>
+    <string name="motion_drop">Jatuh</string>
     <string name="motion_pop">Muncul</string>
     <string name="motion_rise">Naik</string>
-    <string name="move_to">Pindah ke album</string>
+    <string name="motion_type">Mesin tik</string>
+    <string name="move_to">Pindah ke folder</string>
     <string name="moving">GIF dan WebP</string>
     <string name="music">Musik</string>
+    <string name="my_albums">Album saya</string>
     <string name="name">Nama</string>
     <string name="neon">Neon</string>
     <string name="new_album">Album baru</string>
+    <string name="new_folder">Folder baru</string>
     <string name="next">Berikutnya</string>
     <string name="no_app">Tidak ada aplikasi yang bisa melakukannya</string>
     <string name="no_duplicates">Tidak ada duplikat</string>
@@ -208,11 +231,14 @@
     <string name="quality_high">Tinggi</string>
     <string name="quality_low">File kecil</string>
     <string name="quality_normal">Normal</string>
+    <string name="quick_save">Asli · cepat</string>
+    <string name="quick_text">Video hanya dipotong, jadi disalin tanpa dikodekan ulang: tersimpan dalam hitungan detik tanpa kehilangan kualitas.</string>
     <string name="rectangle">Persegi</string>
     <string name="red">Merah</string>
     <string name="redo">Ulangi</string>
     <string name="rename">Ganti nama</string>
     <string name="replace">Ganti yang asli</string>
+    <string name="replace_photo">Ganti</string>
     <string name="replace_text">Foto semula tidak bisa dikembalikan.</string>
     <string name="replace_title">Ganti yang asli?</string>
     <string name="reset">Atur ulang</string>
@@ -251,6 +277,7 @@
     <string name="some_failed">Sebagian file gagal diubah</string>
     <string name="some_unreadable">Sebagian file tak terbaca dan dilewati</string>
     <string name="sound">Suara</string>
+    <string name="spacing">Jarak huruf</string>
     <string name="speed">Kecepatan</string>
     <string name="split">Belah</string>
     <string name="split_hint">Geser garis menjauh dari ujung klip, lalu belah</string>
@@ -259,6 +286,8 @@
     <string name="straighten">Luruskan</string>
     <string name="strength">Kekuatan</string>
     <string name="style">Gaya</string>
+    <string name="style_for_all">Gaya untuk semua</string>
+    <string name="styles">Gaya</string>
     <string name="system">Ikuti ponsel</string>
     <string name="take_sound">Pisahkan suara</string>
     <string name="take_sound_speed">Atur kecepatan ke 1× dulu</string>
@@ -272,6 +301,7 @@
     <string name="trash">Sampah</string>
     <string name="trash_empty">Sampah kosong. Android menghapus item setelah 30 hari.</string>
     <string name="trash_none">Sampah memerlukan Android 11 atau lebih baru.</string>
+    <string name="trash_text">Anda bisa memulihkannya dari sampah selama 30 hari.</string>
     <string name="undo">Urungkan</string>
     <string name="up_down">Atas bawah</string>
     <string name="update_allow_text">Android hanya meminta sekali. Setelah itu kembali ke sini untuk melanjutkan.</string>
@@ -310,5 +340,8 @@
     </plurals>
     <plurals name="chosen">
         <item quantity="other">%d dipilih</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="other">Pindahkan %d item ke sampah?</item>
     </plurals>
 </resources>

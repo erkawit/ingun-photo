@@ -587,26 +587,60 @@ fun stickerPanel(a: Screen, pick: (Words) -> Unit): View {
     )
 }
 
-/** The looks of a text: colours, font, outline, background and so on. */
+/** Which part of [wordsPanel] was open last; the panel is made again after every change. */
+private var wordsPart = "style"
+
+/** A small picture of words in a ready-made look. */
+private fun styleTile(a: Screen, style: Words, on: Boolean): ImageView {
+    val w = a.dp(64); val h = a.dp(48)
+    val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    Canvas(b).apply { translate(w / 2f, h / 2f); Draw.words(this, style.copy(text = "Aa กข", size = .3f), h.toFloat()) }
+    return ImageView(a).apply {
+        setImageBitmap(b)
+        scaleType = ImageView.ScaleType.CENTER
+        clipToOutline = true
+        background = shape(0xFF8A93A6.toInt(), a.dp(10).toFloat(), a.getColor(if (on) R.color.accent else R.color.line), a.dp(if (on) 3 else 1))
+    }
+}
+
+/** The looks of a text: ready-made styles, colours, font, size, outline, background, light and so on. */
 fun wordsPanel(a: Screen, now: () -> Words?, set: (Words, Boolean) -> Unit, write: () -> Unit, done: () -> Unit): View {
     val c = a.column()
-    var part = 0
+    fun label(id: Int) = a.text(a.getString(id), 13f, color = a.getColor(R.color.faint)).apply { setPadding(a.dp(18), a.dp(4), a.dp(18), 0) }
     fun fill() {
         val w = now() ?: return
         c.removeAllViews()
         val plain = w.picture.isEmpty()
-        when (if (plain) part else 4) {
-            0 -> c.addView(a.colors(w.color, false) { set(now()!!.copy(color = it), true); fill() })
-            1 -> c.addView(a.strip(*Draw.fonts.mapIndexed { i, f -> a.chip("Aa กข", i == w.font) { set(now()!!.copy(font = i), true); fill() }.apply { typeface = f } }.toTypedArray()).apply { setPadding(0, a.dp(6), 0, a.dp(6)) })
-            2 -> c.addView(a.colors(w.outline, true) { set(now()!!.copy(outline = it), true); fill() })
-            3 -> c.addView(a.colors(w.back, true) { set(now()!!.copy(back = it), true); fill() })
+        when (if (plain) wordsPart else "opacity") {
+            "style" -> c.addView(a.strip(*Words.STYLES.map { st ->
+                styleTile(a, st, w.styled(st) == w).apply { contentDescription = a.getString(R.string.styles); setOnClickListener { set(now()!!.styled(st), true); fill() }; layoutParams = row(a.dp(64), a.dp(48)).apply { setMargins(a.dp(4), a.dp(8), a.dp(4), a.dp(8)) } }
+            }.toTypedArray()))
+            "color" -> {
+                c.addView(a.colors(w.color, false) { set(now()!!.copy(color = it), true); fill() })
+                c.addView(label(R.string.gradient))
+                c.addView(a.colors(w.color2, true) { set(now()!!.copy(color2 = it), true); fill() })
+            }
+            "font" -> c.addView(a.strip(*Draw.fonts.mapIndexed { i, f -> a.chip("Aa กข", i == w.font) { set(now()!!.copy(font = i), true); fill() }.apply { typeface = f } }.toTypedArray()).apply { setPadding(0, a.dp(6), 0, a.dp(6)) })
+            "size" -> {
+                c.addView(a.slider(a.getString(R.string.size), 3, 60, (w.size * 100).roundToInt(), 9, end = { now()?.let { set(it, true) } }) { v -> now()?.let { set(it.copy(size = v / 100f), false) } })
+                c.addView(a.slider(a.getString(R.string.spacing), -10, 60, (w.spacing * 100).roundToInt(), 0, end = { now()?.let { set(it, true) } }) { v -> now()?.let { set(it.copy(spacing = v / 100f), false) } })
+            }
+            "outline" -> {
+                c.addView(a.colors(w.outline, true) { set(now()!!.copy(outline = it), true); fill() })
+                if (w.outline != 0) c.addView(a.slider(a.getString(R.string.thickness), 30, 300, (w.thick * 100).roundToInt(), 100, end = { now()?.let { set(it, true) } }) { v -> now()?.let { set(it.copy(thick = v / 100f), false) } })
+            }
+            "back" -> c.addView(a.colors(w.back, true) { set(now()!!.copy(back = it), true); fill() })
+            "glow" -> c.addView(a.colors(w.glow, true) { set(now()!!.copy(glow = it), true); fill() })
             else -> c.addView(a.slider(a.getString(R.string.opacity), 5, 100, (w.alpha * 100).roundToInt(), 100, end = { now()?.let { set(it, true) } }) { v -> now()?.let { set(it.copy(alpha = v / 100f), false) } })
         }
         val row = a.line().apply { setPadding(a.dp(6), 0, a.dp(6), 0) }
         if (plain) {
             row.addView(a.tool(R.drawable.ic_keyboard, a.getString(R.string.edit)) { write() })
-            listOf(R.drawable.ic_palette to R.string.color, R.drawable.ic_font to R.string.font, R.drawable.ic_outline to R.string.outline, R.drawable.ic_text_box to R.string.background, R.drawable.ic_opacity to R.string.opacity)
-                .forEachIndexed { i, (icon, n) -> row.addView(a.tool(icon, a.getString(n), i == part) { part = i; fill() }) }
+            listOf(
+                Triple("style", R.drawable.ic_text, R.string.styles), Triple("color", R.drawable.ic_palette, R.string.color), Triple("font", R.drawable.ic_font, R.string.font),
+                Triple("size", R.drawable.ic_resize, R.string.size), Triple("outline", R.drawable.ic_outline, R.string.outline), Triple("back", R.drawable.ic_text_box, R.string.background),
+                Triple("glow", R.drawable.ic_neon, R.string.glow), Triple("opacity", R.drawable.ic_opacity, R.string.opacity),
+            ).forEach { (k, icon, n) -> row.addView(a.tool(icon, a.getString(n), k == wordsPart) { wordsPart = k; fill() }) }
             row.addView(a.tool(R.drawable.ic_shadows, a.getString(R.string.shadow), w.shadow) { set(now()!!.copy(shadow = !w.shadow), true); fill() })
             row.addView(a.tool(listOf(R.drawable.ic_align_left, R.drawable.ic_align_center, R.drawable.ic_align_right)[w.align], a.getString(R.string.align)) { set(now()!!.copy(align = (w.align + 1) % 3), true); fill() })
         }

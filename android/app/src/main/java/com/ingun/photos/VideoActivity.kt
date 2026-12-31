@@ -57,6 +57,8 @@ class VideoActivity : Screen() {
     private lateinit var redo: ImageView
     /** Which part of the chosen thing is being changed. */
     private var part = ""
+    /** The button that writes the film, which shows how far it is while that goes on behind the editor. */
+    private lateinit var exporting: TextView
 
     override val restyles get() = false
 
@@ -72,7 +74,7 @@ class VideoActivity : Screen() {
         val top = line(
             icon(R.drawable.ic_close, R.string.close) { @Suppress("DEPRECATION") onBackPressed() },
             View(this).apply { layoutParams = row(0, 1, 1f) }, undo, redo,
-            button(getString(R.string.export)) { export() }.apply { layoutParams = row(WRAP_CONTENT, dp(40)).apply { setMargins(dp(8), 0, dp(12), 0) } },
+            button(getString(R.string.export)) { export() }.apply { exporting = this; layoutParams = row(WRAP_CONTENT, dp(40)).apply { setMargins(dp(8), 0, dp(12), 0) } },
         ).apply { minimumHeight = dp(56) }
         val middle = line(
             icon(R.drawable.ic_add, R.string.add_clips) { addClips() }, View(this).apply { layoutParams = row(0, 1, 1f) }, play, clock.apply { minWidth = dp(100) },
@@ -140,6 +142,8 @@ class VideoActivity : Screen() {
     private var played: Film? = null
 
     private fun prepare() {
+        // While a film is written the phone's decoders are busy with it; the preview comes back when it is done.
+        if (Export.state is Export.State.Working) return
         val was = player?.isPlaying == true
         player?.release(); player = null
         played = film
@@ -217,10 +221,10 @@ class VideoActivity : Screen() {
                     val held = t.id == hand.chosen
                     val p = t.pose(line.time) ?: if (held) Pose(.4f, 1f, 0f, 0f) else continue
                     k.save()
-                    k.translate(t.text.x * r.width(), (t.text.y + if (held) 0f else p.down) * r.height())
+                    k.translate((t.text.x + if (held) 0f else p.side) * r.width(), (t.text.y + if (held) 0f else p.down) * r.height())
                     k.rotate(t.text.turn + if (held) 0f else p.turn)
                     if (!held) k.scale(p.scale, p.scale)
-                    Draw.words(k, t.text, short, if (held) max(p.alpha, .4f) else p.alpha)
+                    Draw.typed(k, t.text, short, Draw.letters(t.text, if (held) 1f else p.part), if (held) max(p.alpha, .4f) else p.alpha)
                     k.restore()
                 }
                 hand.draw(k, r)
@@ -273,7 +277,12 @@ class VideoActivity : Screen() {
         if (c != null || t != null || s != null) add(R.drawable.ic_back, R.string.back) { line.chosen = 0; part = ""; stage.follow(); menu() }
         when {
             c != null -> {
-                if (part != "join") add(R.drawable.ic_split, R.string.split) { split() }
+                if (part != "join") {
+                    add(R.drawable.ic_split, R.string.split) { split() }
+                    add(R.drawable.ic_trim_start, R.string.cut_start) { cut(true) }
+                    add(R.drawable.ic_trim_end, R.string.cut_end) { cut(false) }
+                    if (!c.photo) add(R.drawable.ic_freeze, R.string.freeze) { freeze(c) }
+                }
                 if (!c.photo) add(R.drawable.ic_speed, R.string.speed, part == "speed") { open("speed") } else add(R.drawable.ic_time, R.string.length, part == "length") { open("length") }
                 if (!c.photo && c.sound) add(R.drawable.ic_sound, R.string.volume, part == "volume") { open("volume") }
                 add(R.drawable.ic_filter, R.string.filters, part == "filter") { open("filter") }
@@ -289,6 +298,9 @@ class VideoActivity : Screen() {
                 add(R.drawable.ic_motion, R.string.motion, part == "motion") { open("motion") }
                 if (t.text.picture.isEmpty()) add(R.drawable.ic_keyboard, R.string.edit) { write(t.id) }
                 add(R.drawable.ic_palette, R.string.style, part == "style") { open("style") }
+                if (t.text.picture.isEmpty() && film.titles.count { it.text.picture.isEmpty() } > 1) add(R.drawable.ic_text, R.string.style_for_all) {
+                    commit(film.copy(titles = film.titles.map { if (it.text.picture.isEmpty()) it.copy(text = it.text.styled(t.text).copy(alpha = t.text.alpha)) else it })); say(R.string.done)
+                }
                 add(R.drawable.ic_copy, R.string.duplicate) { val id = film.nextId; commit(film.copy(titles = film.titles + t.copy(id = id, text = t.text.copy(y = min(.95f, t.text.y + .1f))))); line.chosen = id; stage.follow(); menu() }
                 add(R.drawable.ic_delete, R.string.delete) { stage.hand.chosen = -1; commit(film.without(t.id)) }
                 titlePanel(t)
@@ -303,6 +315,8 @@ class VideoActivity : Screen() {
             }
             else -> {
                 add(R.drawable.ic_split, R.string.split) { split() }
+                add(R.drawable.ic_trim_start, R.string.cut_start) { cut(true) }
+                add(R.drawable.ic_trim_end, R.string.cut_end) { cut(false) }
                 add(R.drawable.ic_text, R.string.text) { write(0) }
                 add(R.drawable.ic_sticker, R.string.stickers, part == "sticker") { open("sticker") }
                 add(R.drawable.ic_music, R.string.music) { addMusic() }
@@ -362,7 +376,7 @@ class VideoActivity : Screen() {
                 ))
             }
             "join" -> {
-                val names = listOf(R.string.none, R.string.join_fade, R.string.join_white, R.string.join_zoom, R.string.join_slide, R.string.join_spin)
+                val names = listOf(R.string.none, R.string.join_fade, R.string.join_white, R.string.join_zoom, R.string.join_slide, R.string.join_spin, R.string.join_up, R.string.join_shrink)
                 panel.addView(strip(*Join.values().mapIndexed { i, j -> chip(getString(names[i]), c.join == j) {
                     commit(film.change(c.id) { it.copy(join = j) })
                     // Shows the changeover at once.
@@ -376,7 +390,7 @@ class VideoActivity : Screen() {
     private fun titlePanel(t: Title) {
         when (part) {
             "motion" -> {
-                val names = listOf(R.string.none, R.string.join_fade, R.string.motion_rise, R.string.motion_pop, R.string.join_spin)
+                val names = listOf(R.string.none, R.string.join_fade, R.string.motion_rise, R.string.motion_pop, R.string.join_spin, R.string.join_slide, R.string.motion_drop, R.string.join_zoom, R.string.motion_type)
                 panel.addView(strip(*Entry.values().mapIndexed { i, e -> chip(getString(names[i]), t.entry == e) { commit(film.title(t.id) { it.copy(entry = e) }); stage.hand.chosen = -1; line.time = t.start; player?.seekTo(t.start / 1000); player?.play() } }.toTypedArray()).apply { setPadding(0, dp(10), 0, dp(6)) })
             }
             "style" -> panel.addView(wordsPanel(this, { title()?.text }, { w, done ->
@@ -389,6 +403,44 @@ class VideoActivity : Screen() {
     private fun split() {
         val f = film.split(line.time)
         if (f === film) say(R.string.split_hint) else { line.chosen = 0; commit(f) }
+    }
+
+    /** Cuts away the part of the clip at the line that comes before it, or after it. */
+    private fun cut(before: Boolean) {
+        val f = if (before) film.cutBefore(line.time) else film.cutAfter(line.time)
+        if (f === film || f == film) return say(R.string.split_hint)
+        val i = film.clipAt(line.time)
+        // The line stays at the cut, which is now the start or the end of the clip.
+        line.time = if (before) f.startOf(i) else max(f.startOf(i), f.startOf(i) + f.clips[i].length - SECOND / 30)
+        line.chosen = 0; part = ""
+        commit(f)
+        player?.seekTo(line.time / 1000)
+    }
+
+    /** Holds the frame at the line for two seconds: the clip is split there and the still frame put between. */
+    private fun freeze(c: Clip) {
+        player?.pause()
+        val i = film.clips.indexOfFirst { it.id == c.id }
+        if (i < 0) return
+        val into = (line.time - film.startOf(i)).coerceIn(0, c.length)
+        val at = c.from + (into * c.speed.toDouble()).toLong()
+        val time = line.time
+        val busy = Busy(this, getString(R.string.working))
+        later({
+            val b = Pictures.frame(this, Uri.parse(c.uri), at, 0, true) ?: error("No frame")
+            val f = File(Footage.dir(this), "freeze-${System.nanoTime()}.jpg")
+            f.outputStream().use { Pictures.write(b, 0, 95, it) }
+            Uri.fromFile(f).toString() to (b.width to b.height)
+        }) { r ->
+            busy.dismiss()
+            val (uri, dims) = r.getOrElse { return@later say(R.string.failed) }
+            val parts = film.split(time)
+            // At the very start or end of a clip there is nothing to split: the frame goes before or after it.
+            val place = if (parts !== film) i + 1 else if (into < c.length / 2) i else i + 1
+            val still = Clip(parts.nextId, uri, true, 2 * SECOND, 0, 2 * SECOND, dims.first, dims.second, look = c.look, quarters = c.quarters, flip = c.flip, fill = c.fill, zoom = c.zoom, panX = c.panX, panY = c.panY)
+            commit(parts.copy(clips = parts.clips.take(place) + still + parts.clips.drop(place)))
+            line.chosen = still.id; part = ""; menu()
+        }
     }
 
     private fun splitSound(s: Sound) {
@@ -500,24 +552,43 @@ class VideoActivity : Screen() {
 
     // Export
 
-    private var size = 1080
+    /** The short side of the film to write, or [QUICK] to copy a video that was only cut, or 0 before it is chosen. */
+    private var size = 0
     private var quality = 1
     private var smaller = false
+
+    /** The size that a film is first offered at: not larger than its first clip, so that nothing is enlarged for nothing, and 1080p at most. */
+    private fun firstSize(): Int {
+        val c = film.clips.firstOrNull() ?: return 1080
+        val short = if (c.w > 0 && c.h > 0) min(c.w, c.h) else 1080
+        return SIZES.filter { it <= 1080 }.lastOrNull { it <= short + 8 } ?: SIZES[0]
+    }
 
     private fun export() {
         player?.pause()
         if (film.clips.isEmpty()) return
+        if (Export.state is Export.State.Working) return say(R.string.exporting)
+        if (size == 0 || size == QUICK && !film.quick) size = if (film.quick) QUICK else firstSize()
         val s = Sheet(this, getString(R.string.export))
         val sizes = line(); val qualities = line(); val kinds = line()
         val note = text("", 13f, color = getColor(R.color.faint))
         fun fill() {
             for (l in listOf(sizes, qualities, kinds)) l.removeAllViews()
-            listOf(480, 720, 1080, 1440, 2160).forEach { n -> sizes.addView(chip(if (n == 2160) "4K" else "${n}p", size == n) { size = n; fill() }) }
+            if (film.quick) sizes.addView(chip(getString(R.string.quick_save), size == QUICK) { size = QUICK; fill() })
+            SIZES.forEach { n -> sizes.addView(chip(if (n == 2160) "4K" else "${n}p", size == n) { size = n; fill() }) }
+            qualities.visibility = if (size == QUICK) View.GONE else View.VISIBLE
+            kinds.visibility = qualities.visibility
             listOf(R.string.quality_low, R.string.quality_normal, R.string.quality_high).forEachIndexed { i, n -> qualities.addView(chip(getString(n), quality == i) { quality = i; fill() }) }
             kinds.addView(chip("MP4 (H.264)", !smaller) { smaller = false; fill() }); kinds.addView(chip("MP4 (HEVC)", smaller) { smaller = true; fill() })
+            if (size == QUICK) {
+                val c = film.clips[0]
+                note.text = "${c.w} × ${c.h} · ${timeText(film.length / 1000)}\n" + getString(R.string.quick_text)
+                return
+            }
             val (w, h) = film.size(size)
             val bytes = (Export.bitrate(w, h, quality) * (if (smaller) .65 else 1.0) + 128_000) / 8 * film.length / 1e6
-            note.text = "$w × $h · ${timeText(film.length / 1000)} · " + getString(R.string.about_size, sizeText(this, bytes.toLong()))
+            note.text = "$w × $h · ${timeText(film.length / 1000)} · " + getString(R.string.about_size, sizeText(this, bytes.toLong())) +
+                if (smaller) "\n" + getString(R.string.hevc_slower) else ""
         }
         fill()
         s.pad(strip().apply { removeAllViews(); addView(sizes) }); s.pad(qualities); s.pad(kinds); s.pad(note)
@@ -529,7 +600,8 @@ class VideoActivity : Screen() {
     }
 
     private fun write() {
-        val (w, h) = film.size(size)
+        val quick = size == QUICK && film.quick
+        val (w, h) = film.size(if (quick) 1080 else size)
         val at = step
         // The preview and the export would otherwise fight over the phone's decoders.
         player?.release(); player = null; played = null
@@ -537,16 +609,17 @@ class VideoActivity : Screen() {
         val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; progressTintList = android.content.res.ColorStateList.valueOf(getColor(R.color.accent)) }
         val number = text("0%", 15f)
         s.pad(bar); s.pad(number); s.pad(text(getString(R.string.exporting_text), 13f, color = getColor(R.color.faint)))
+        s.pad(button(getString(R.string.keep_working)) { s.dismiss() })
         s.pad(button(getString(R.string.cancel), false) { Export.cancel(this) })
         s.setCancelable(false)
         s.show()
         Export.listener = { st ->
             when (st) {
-                is Export.State.Working -> { bar.progress = st.progress; number.text = "${st.progress}%" }
-                is Export.State.Idle -> { Export.listener = null; s.dismiss(); prepare() }
-                is Export.State.Failed -> { Export.listener = null; s.dismiss(); prepare(); confirm(getString(R.string.export_failed), getString(R.string.export_failed_text) + "\n\n" + st.why, getString(R.string.ok)) {} }
+                is Export.State.Working -> { bar.progress = st.progress; number.text = "${st.progress}%"; exporting.text = getString(R.string.export) + " ${st.progress}%" }
+                is Export.State.Idle -> { Export.listener = null; s.dismiss(); exporting.text = getString(R.string.export); prepare() }
+                is Export.State.Failed -> { Export.listener = null; s.dismiss(); exporting.text = getString(R.string.export); prepare(); confirm(getString(R.string.export_failed), getString(R.string.export_failed_text) + "\n\n" + st.why, getString(R.string.ok)) {} }
                 is Export.State.Done -> {
-                    Export.listener = null; s.dismiss(); saved = at; prepare()
+                    Export.listener = null; s.dismiss(); saved = at; exporting.text = getString(R.string.export); prepare()
                     setResult(RESULT_OK, Intent().setDataAndType(st.uri, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
                     Sheet(this, getString(R.string.film_saved))
                         .item(R.drawable.ic_play, getString(R.string.play)) { startActivity(Intent(this, ViewerActivity::class.java).setDataAndType(st.uri, "video/mp4")) }
@@ -556,7 +629,7 @@ class VideoActivity : Screen() {
                 }
             }
         }
-        Export.start(this, Export.Job(film, size, Export.bitrate(w, h, quality), smaller, "film-${java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date())}.mp4"))
+        Export.start(this, Export.Job(film, if (quick) 1080 else size, Export.bitrate(w, h, quality), smaller, "film-${java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date())}.mp4", quick))
     }
 
     @Deprecated("Kept so that every version of Android goes back the same way")
@@ -570,5 +643,9 @@ class VideoActivity : Screen() {
         }
     }
 
-    private companion object { const val PREVIEW = 540 }
+    private companion object {
+        const val PREVIEW = 540
+        const val QUICK = -1
+        val SIZES = listOf(480, 720, 1080, 1440, 2160)
+    }
 }

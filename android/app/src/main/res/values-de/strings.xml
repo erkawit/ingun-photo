@@ -5,7 +5,15 @@
     <string name="about_text">Von IngUn Soft Tech. Open-Source-Lizenzen</string>
     <string name="add_clips">Clips hinzufügen</string>
     <string name="add_text">Text hinzufügen</string>
+    <string name="added_to">Zu %1$s hinzugefügt</string>
     <string name="adjust">Anpassen</string>
+    <string name="album_add">Zu Album hinzufügen</string>
+    <string name="album_add_photos">Fotos hinzufügen</string>
+    <string name="album_delete">Album löschen</string>
+    <string name="album_delete_text">Nur das Album wird gelöscht. Seine Fotos und Videos bleiben auf dem Telefon.</string>
+    <string name="album_delete_title">Album „%1$s“ löschen?</string>
+    <string name="album_empty">Tippe auf +, um Fotos und Videos hinzuzufügen. Sie bleiben, wo sie sind; das Album fasst sie nur zusammen.</string>
+    <string name="album_remove">Aus Album entfernen</string>
     <string name="albums">Alben</string>
     <string name="align">Ausrichten</string>
     <string name="all">Alle</string>
@@ -35,6 +43,7 @@
     <string name="close">Schließen</string>
     <string name="collage">Collage</string>
     <string name="collage_count">2 bis 9 Fotos wählen</string>
+    <string name="collage_hint">Tippe auf ein Foto, um es zu ändern. Halte es gedrückt, um es zu tauschen.</string>
     <string name="collage_text">2 bis 9 Fotos auf einem Blatt</string>
     <string name="color">Farbe</string>
     <string name="color_mix">Farbmischer</string>
@@ -42,10 +51,12 @@
     <string name="compare_hint">Taste gedrückt halten, um das Foto vorher zu sehen</string>
     <string name="comparing">Dateien werden verglichen…</string>
     <string name="contrast">Kontrast</string>
-    <string name="copy_to">In Album kopieren</string>
+    <string name="copy_to">In Ordner kopieren</string>
     <string name="create">Erstellen</string>
     <string name="crop">Zuschneiden</string>
     <string name="curves">Kurven</string>
+    <string name="cut_end">Ende kürzen</string>
+    <string name="cut_start">Anfang kürzen</string>
     <string name="cyan">Cyan</string>
     <string name="dark">Dunkel</string>
     <string name="date">Datum</string>
@@ -59,6 +70,7 @@
     <string name="default_yes">Immer mit dieser App</string>
     <string name="delete">Löschen</string>
     <string name="delete_forever">Endgültig löschen</string>
+    <string name="delete_forever_text">Sie können nicht wiederhergestellt werden.</string>
     <string name="delete_no_trash">Diese Android-Version hat keinen Papierkorb. Gelöschtes ist verloren.</string>
     <string name="details">Details</string>
     <string name="done">Fertig</string>
@@ -114,24 +126,31 @@
     <string name="font">Schrift</string>
     <string name="for_all">Für alle Clips</string>
     <string name="free">Frei</string>
+    <string name="freeze">Standbild</string>
     <string name="full_size">Volle Größe</string>
     <string name="gap">Abstand</string>
     <string name="get_app">App holen</string>
+    <string name="glow">Leuchten</string>
+    <string name="gradient">Verlauf</string>
     <string name="grain">Körnung</string>
     <string name="green">Grün</string>
     <string name="heal">Flecken entfernen</string>
     <string name="heal_hint">Fleck antippen, um ihn zu entfernen. Mit zwei Fingern vergrößern.</string>
+    <string name="hevc_slower">HEVC-Dateien sind kleiner, brauchen auf vielen Telefonen aber länger.</string>
     <string name="hide">Verpixeln</string>
     <string name="hide_hint">Übermalen, was niemand sehen soll</string>
     <string name="highlights">Lichter</string>
     <string name="hue">Farbton</string>
     <string name="installed">Installiert</string>
     <string name="join_fade">Blende</string>
+    <string name="join_shrink">Schrumpfen</string>
     <string name="join_slide">Schieben</string>
     <string name="join_spin">Drehen</string>
+    <string name="join_up">Nach oben</string>
     <string name="join_white">Blitz</string>
     <string name="join_zoom">Zoom</string>
     <string name="keep_editing">Weiter bearbeiten</string>
+    <string name="keep_working">Inzwischen weiterbearbeiten</string>
     <string name="language">Sprache</string>
     <string name="large">Große Dateien</string>
     <string name="last_clip">Ein Film braucht mindestens einen Clip</string>
@@ -161,14 +180,18 @@
     <string name="more">Mehr</string>
     <string name="mosaic">Mosaik</string>
     <string name="motion">Bewegung</string>
+    <string name="motion_drop">Fallen</string>
     <string name="motion_pop">Aufspringen</string>
     <string name="motion_rise">Aufsteigen</string>
-    <string name="move_to">In Album verschieben</string>
+    <string name="motion_type">Schreibmaschine</string>
+    <string name="move_to">In Ordner verschieben</string>
     <string name="moving">GIF und WebP</string>
     <string name="music">Musik</string>
+    <string name="my_albums">Meine Alben</string>
     <string name="name">Name</string>
     <string name="neon">Neon</string>
     <string name="new_album">Neues Album</string>
+    <string name="new_folder">Neuer Ordner</string>
     <string name="next">Weiter</string>
     <string name="no_app">Keine App auf diesem Telefon kann das</string>
     <string name="no_duplicates">Keine Duplikate</string>
@@ -208,11 +231,14 @@
     <string name="quality_high">Hoch</string>
     <string name="quality_low">Kleine Datei</string>
     <string name="quality_normal">Normal</string>
+    <string name="quick_save">Original · schnell</string>
+    <string name="quick_text">Das Video wurde nur geschnitten und wird ohne neue Kodierung kopiert: in Sekunden gespeichert, ohne Qualitätsverlust.</string>
     <string name="rectangle">Rechteck</string>
     <string name="red">Rot</string>
     <string name="redo">Wiederholen</string>
     <string name="rename">Umbenennen</string>
     <string name="replace">Original ersetzen</string>
+    <string name="replace_photo">Ersetzen</string>
     <string name="replace_text">Das ursprüngliche Foto lässt sich nicht zurückholen.</string>
     <string name="replace_title">Original ersetzen?</string>
     <string name="reset">Zurücksetzen</string>
@@ -251,6 +277,7 @@
     <string name="some_failed">Einige Dateien ließen sich nicht ändern</string>
     <string name="some_unreadable">Einige Dateien waren nicht lesbar und fehlen</string>
     <string name="sound">Ton</string>
+    <string name="spacing">Zeichenabstand</string>
     <string name="speed">Tempo</string>
     <string name="split">Teilen</string>
     <string name="split_hint">Linie weiter vom Clipende wegbewegen, dann teilen</string>
@@ -259,6 +286,8 @@
     <string name="straighten">Begradigen</string>
     <string name="strength">Stärke</string>
     <string name="style">Stil</string>
+    <string name="style_for_all">Stil für alle</string>
+    <string name="styles">Stile</string>
     <string name="system">Wie das Telefon</string>
     <string name="take_sound">Ton trennen</string>
     <string name="take_sound_speed">Zuerst das Tempo auf 1× stellen</string>
@@ -272,6 +301,7 @@
     <string name="trash">Papierkorb</string>
     <string name="trash_empty">Der Papierkorb ist leer. Android löscht nach 30 Tagen.</string>
     <string name="trash_none">Der Papierkorb braucht Android 11 oder neuer.</string>
+    <string name="trash_text">Sie lassen sich 30 Tage lang aus dem Papierkorb wiederherstellen.</string>
     <string name="undo">Rückgängig</string>
     <string name="up_down">Hoch und runter</string>
     <string name="update_allow_text">Android fragt nur einmal. Danach hierher zurückkehren, dann geht es weiter.</string>
@@ -312,5 +342,9 @@
     <plurals name="chosen">
         <item quantity="one">%d ausgewählt</item>
         <item quantity="other">%d ausgewählt</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="one">%d Element in den Papierkorb verschieben?</item>
+        <item quantity="other">%d Elemente in den Papierkorb verschieben?</item>
     </plurals>
 </resources>

@@ -5,7 +5,15 @@
     <string name="about_text">Bởi IngUn Soft Tech. Giấy phép nguồn mở</string>
     <string name="add_clips">Thêm clip</string>
     <string name="add_text">Thêm chữ</string>
+    <string name="added_to">Đã thêm vào %1$s</string>
     <string name="adjust">Chỉnh</string>
+    <string name="album_add">Thêm vào album</string>
+    <string name="album_add_photos">Thêm ảnh</string>
+    <string name="album_delete">Xóa album</string>
+    <string name="album_delete_text">Chỉ xóa album. Ảnh và video vẫn còn trên điện thoại.</string>
+    <string name="album_delete_title">Xóa album “%1$s”?</string>
+    <string name="album_empty">Nhấn + để thêm ảnh và video. Tệp vẫn ở nguyên chỗ cũ, album chỉ gom chúng lại.</string>
+    <string name="album_remove">Bỏ khỏi album</string>
     <string name="albums">Album</string>
     <string name="align">Căn lề</string>
     <string name="all">Tất cả</string>
@@ -35,6 +43,7 @@
     <string name="close">Đóng</string>
     <string name="collage">Ghép ảnh</string>
     <string name="collage_count">Chọn từ 2 đến 9 ảnh</string>
+    <string name="collage_hint">Nhấn vào ảnh để chỉnh, nhấn giữ để đổi chỗ với ảnh khác.</string>
     <string name="collage_text">2 đến 9 ảnh trên một trang</string>
     <string name="color">Màu</string>
     <string name="color_mix">Trộn màu</string>
@@ -42,10 +51,12 @@
     <string name="compare_hint">Giữ nút để xem ảnh trước khi sửa</string>
     <string name="comparing">Đang so sánh tệp…</string>
     <string name="contrast">Tương phản</string>
-    <string name="copy_to">Sao chép vào album</string>
+    <string name="copy_to">Sao chép vào thư mục</string>
     <string name="create">Sáng tạo</string>
     <string name="crop">Cắt</string>
     <string name="curves">Đường cong</string>
+    <string name="cut_end">Cắt cuối</string>
+    <string name="cut_start">Cắt đầu</string>
     <string name="cyan">Xanh lơ</string>
     <string name="dark">Tối</string>
     <string name="date">Ngày</string>
@@ -59,6 +70,7 @@
     <string name="default_yes">Luôn dùng ứng dụng này</string>
     <string name="delete">Xóa</string>
     <string name="delete_forever">Xóa vĩnh viễn</string>
+    <string name="delete_forever_text">Không thể khôi phục lại.</string>
     <string name="delete_no_trash">Phiên bản Android này không có thùng rác nên không thể khôi phục.</string>
     <string name="details">Chi tiết</string>
     <string name="done">Xong</string>
@@ -114,24 +126,31 @@
     <string name="font">Phông chữ</string>
     <string name="for_all">Dùng cho mọi clip</string>
     <string name="free">Tự do</string>
+    <string name="freeze">Dừng hình</string>
     <string name="full_size">Cỡ gốc</string>
     <string name="gap">Khoảng cách</string>
     <string name="get_app">Tải ứng dụng</string>
+    <string name="glow">Phát sáng</string>
+    <string name="gradient">Chuyển màu</string>
     <string name="grain">Hạt</string>
     <string name="green">Xanh lá</string>
     <string name="heal">Xóa vết</string>
     <string name="heal_hint">Chạm vào vết để xóa. Phóng to bằng hai ngón.</string>
+    <string name="hevc_slower">HEVC cho tệp nhỏ hơn nhưng trên nhiều máy sẽ lưu chậm hơn.</string>
     <string name="hide">Che mờ</string>
     <string name="hide_hint">Tô lên phần không muốn người khác thấy</string>
     <string name="highlights">Vùng sáng</string>
     <string name="hue">Sắc độ</string>
     <string name="installed">Đã cài</string>
     <string name="join_fade">Mờ dần</string>
+    <string name="join_shrink">Thu nhỏ</string>
     <string name="join_slide">Trượt</string>
     <string name="join_spin">Xoay</string>
+    <string name="join_up">Trượt lên</string>
     <string name="join_white">Chớp trắng</string>
     <string name="join_zoom">Thu phóng</string>
     <string name="keep_editing">Sửa tiếp</string>
+    <string name="keep_working">Tiếp tục chỉnh sửa trong lúc chờ</string>
     <string name="language">Ngôn ngữ</string>
     <string name="large">Tệp lớn</string>
     <string name="last_clip">Phim cần ít nhất một clip</string>
@@ -161,14 +180,18 @@
     <string name="more">Thêm</string>
     <string name="mosaic">Khảm</string>
     <string name="motion">Chuyển động</string>
+    <string name="motion_drop">Rơi xuống</string>
     <string name="motion_pop">Bật</string>
     <string name="motion_rise">Nổi lên</string>
-    <string name="move_to">Chuyển vào album</string>
+    <string name="motion_type">Đánh máy</string>
+    <string name="move_to">Chuyển vào thư mục</string>
     <string name="moving">GIF và WebP</string>
     <string name="music">Nhạc</string>
+    <string name="my_albums">Album của tôi</string>
     <string name="name">Tên</string>
     <string name="neon">Neon</string>
     <string name="new_album">Album mới</string>
+    <string name="new_folder">Thư mục mới</string>
     <string name="next">Tiếp</string>
     <string name="no_app">Không có ứng dụng nào làm được</string>
     <string name="no_duplicates">Không có bản trùng</string>
@@ -208,11 +231,14 @@
     <string name="quality_high">Cao</string>
     <string name="quality_low">Tệp nhỏ</string>
     <string name="quality_normal">Bình thường</string>
+    <string name="quick_save">Gốc · nhanh</string>
+    <string name="quick_text">Video chỉ được cắt nên sẽ được sao chép mà không mã hóa lại: lưu trong vài giây, không giảm chất lượng.</string>
     <string name="rectangle">Hình chữ nhật</string>
     <string name="red">Đỏ</string>
     <string name="redo">Làm lại</string>
     <string name="rename">Đổi tên</string>
     <string name="replace">Thay ảnh gốc</string>
+    <string name="replace_photo">Thay ảnh</string>
     <string name="replace_text">Không thể khôi phục ảnh ban đầu.</string>
     <string name="replace_title">Thay ảnh gốc?</string>
     <string name="reset">Đặt lại</string>
@@ -251,6 +277,7 @@
     <string name="some_failed">Một số tệp không thay đổi được</string>
     <string name="some_unreadable">Một số tệp không đọc được nên đã bỏ qua</string>
     <string name="sound">Âm thanh</string>
+    <string name="spacing">Giãn chữ</string>
     <string name="speed">Tốc độ</string>
     <string name="split">Tách</string>
     <string name="split_hint">Dời vạch xa đầu clip rồi tách</string>
@@ -259,6 +286,8 @@
     <string name="straighten">Làm thẳng</string>
     <string name="strength">Cường độ</string>
     <string name="style">Kiểu</string>
+    <string name="style_for_all">Áp dụng cho tất cả</string>
+    <string name="styles">Kiểu chữ</string>
     <string name="system">Theo máy</string>
     <string name="take_sound">Tách âm thanh</string>
     <string name="take_sound_speed">Hãy đặt tốc độ 1× trước</string>
@@ -272,6 +301,7 @@
     <string name="trash">Thùng rác</string>
     <string name="trash_empty">Thùng rác trống. Android xóa các mục sau 30 ngày.</string>
     <string name="trash_none">Thùng rác cần Android 11 trở lên.</string>
+    <string name="trash_text">Bạn có thể khôi phục từ thùng rác trong 30 ngày.</string>
     <string name="undo">Hoàn tác</string>
     <string name="up_down">Dọc</string>
     <string name="update_allow_text">Android chỉ hỏi một lần. Sau đó quay lại đây để tiếp tục.</string>
@@ -310,5 +340,8 @@
     </plurals>
     <plurals name="chosen">
         <item quantity="other">Đã chọn %d</item>
+    </plurals>
+    <plurals name="trash_title">
+        <item quantity="other">Chuyển %d mục vào thùng rác?</item>
     </plurals>
 </resources>

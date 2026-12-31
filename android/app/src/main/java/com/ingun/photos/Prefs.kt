@@ -44,6 +44,11 @@ object Prefs {
         get() = store.getStringSet("favorites", emptySet())!!
         set(v) = store.edit().putStringSet("favorites", v).apply()
 
+    /** The albums of the person's own making, as [Groups] writes them. */
+    var groups: String
+        get() = store.getString("groups", "")!!
+        set(v) = store.edit().putString("groups", v).apply()
+
     fun wrap(base: Context): Context {
         if (!::store.isInitialized) store = base.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val c = Configuration()
