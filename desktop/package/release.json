@@ -1,7 +1,7 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "notes": {
-  "th": ["รุ่นแรกสำหรับ Windows, Mac และ Linux: คลังภาพ แก้ไขรูปภาพ และตัดต่อวิดีโอในแอปเดียว"],
-  "en": ["The first version for Windows, Mac and Linux: a library, a photo editor and a video editor in one app"]
+  "th": ["แอปบนคอมพิวเตอร์ไม่มีอะไรเปลี่ยน เลขเวอร์ชันขึ้นพร้อมแอป Android 1.1.0"],
+  "en": ["Nothing changes on computers: the version number follows the Android app's 1.1.0"]
  }
 }

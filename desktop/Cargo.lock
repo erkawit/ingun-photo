@@ -1229,7 +1229,7 @@ dependencies = [
 
 [[package]]
 name = "ingun-photos"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "arboard",
  "core-foundation",
