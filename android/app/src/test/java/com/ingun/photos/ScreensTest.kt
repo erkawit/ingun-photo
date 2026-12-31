@@ -178,10 +178,11 @@ class ScreensTest {
         val l = ArrayList((9..12).map { Uri.parse("content://media/external/images/media/$it") })
         val a = open<CollageActivity>(Intent().putParcelableArrayListExtra("uris", l))
         a.shot("collage-light")
-        for ((n, id) in listOf("shape" to R.string.shape, "border" to R.string.border, "background" to R.string.background, "filters" to R.string.filters)) {
+        for ((n, id) in listOf("shape" to R.string.shape, "border" to R.string.border, "background" to R.string.background)) {
             a.tap(id); a.shot("collage-$n")
         }
         a.tap(R.string.blurred); a.shot("collage-blurred")
+        a.tap(R.string.filters); a.shot("collage-filters")
     }
 
     @Test fun ownAlbumsOnlyGroupPhotos() {
