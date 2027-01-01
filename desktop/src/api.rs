@@ -105,6 +105,7 @@ pub fn call(name: &str, q: &Value) -> Result<Value, String> {
         "reveal" => companions::give("explorer", &[path()]).or_else(|_| system::reveal(&path())).map(none),
         "give" => companions::give(&text("to"), &paths(q)).map(none),
         "companions" => Ok(json!(companions::ready())),
+        "cloudshare" => crate::cloudshare::call(q),
         "wallpaper" => {
             // The system reads the file again at each start, so it gets one that stays.
             let shown = PathBuf::from(media::view(&path())?);

@@ -27,6 +27,11 @@ webp = { version = "0.3", default-features = false }
 kamadak-exif = "0.6"
 img-parts = "0.3"
 arboard = "3"
+# CloudShare: nearby devices and the encrypted link to them.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ring = "0.17"
+socket2 = { version = "0.6", features = ["all"] }
+if-addrs = "0.16"
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 rfd = { version = "0.18", default-features = false }
