@@ -142,9 +142,12 @@ fn state() -> MutexGuard<'static, State> {
 
 /// What the page shows.
 fn view(s: &State) -> Value {
+    // Answers to calls and news can cross on their way to the page. It keeps the newest.
+    static NEWS: AtomicU64 = AtomicU64::new(0);
     let mut devices: Vec<&Device> = s.devices.values().collect();
     devices.sort_by_key(|d| d.name.to_lowercase());
     json!({
+        "n": NEWS.fetch_add(1, Ordering::Relaxed) + 1,
         "on": s.running,
         "name": s.name,
         "devices": devices.iter().map(|d| json!({"id": d.fingerprint, "name": d.name, "os": d.system})).collect::<Vec<_>>(),

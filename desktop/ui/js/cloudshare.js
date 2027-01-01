@@ -3,11 +3,12 @@
 import { api, button, bytes, dialog, h, icon, nameOf, number, on, safely, t, toast } from './core.js'
 
 /** What the program last told about CloudShare. */
-export const cs = { on: false, name: '', devices: [], offer: null, sending: null, incoming: null }
+export const cs = { n: 0, on: false, name: '', devices: [], offer: null, sending: null, incoming: null }
 const watchers = new Set()
 
 function update(v) {
-  if (!v) return
+  // The answer to a call can come after newer news.
+  if (!v || v.n < cs.n) return
   Object.assign(cs, v)
   watchers.forEach(w => w())
   askAboutOffer()
