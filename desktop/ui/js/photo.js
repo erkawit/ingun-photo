@@ -4,7 +4,7 @@ import { drop, push } from './app.js'
 import { FLAT, curveAt, inverse, through } from './gl.js'
 import { looks, readCube } from './looks.js'
 import { Photo, automatic, count, frameRoom, frameSize, fresh, mapOf, outputSize, readRecipe } from './photo-draw.js'
-import { drawLayer, fonts, handles, hits, pictureOf, shapes, stickerList, textStyles } from './layers.js'
+import { applyStyle, drawLayer, fonts, fontsReady, handles, hits, pictureOf, shapes, stickerList, styleSample, textStyles } from './layers.js'
 import { findSource } from './retouch.js'
 import { canWrite, copyCanvas, saveAs, writeCanvas } from './photo-save.js'
 
@@ -328,7 +328,7 @@ export async function openPhoto(item, saved = () => { }) {
     },
     text() {
       const l = r.layers[layer]
-      const styles = h('div.grid', textStyles.map(s => { const c = h('canvas', { width: 120, height: 90 }); const x = c.getContext('2d'); x.fillStyle = '#7d8bb5'; x.fillRect(0, 0, 120, 90); document.fonts.load('400 40px Anuphan', 'กA').then(() => drawLayer(x, { kind: 'text', text: 'กข', font: 'Anuphan', size: .5, x: .5, y: .5, ...s }, (a, b) => [a * 120, b * 90], 90)); return h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (l?.kind === 'text') { for (const k of ['stroke', 'strokeColor', 'back', 'round', 'shadow', 'glow', 'bold']) delete l[k]; Object.assign(l, s); kept(); show('text') } else addText(s) } }, h('div', { style: 'display:contents' }, Object.assign(c, { style: 'width:100%;display:block' }))) }))
+      const styles = h('div.grid', textStyles.map(s => h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (l?.kind === 'text') { applyStyle(l, s); fontsReady([l]).then(() => { kept(); show('text') }) } else addText(s) } }, styleSample(s))))
       if (l?.kind !== 'text') return [head(t('text')), button('plus', t('addText'), () => addText(textStyles[0]), { cls: 'main' }), styles, layerList()]
       return [head(t('text'), button('plus', t('addText'), () => addText(textStyles[0]), { only: true })), textSettings(l, draw, kept, () => show('text')), h('h3', t('style')), styles, layerTools(), layerList()]
     },
@@ -524,6 +524,9 @@ export function textSettings(l, draw, kept, again) {
   const b = press('bold', t('bold'), 'bold'), i = press('italic', t('italic'), 'italic')
   return [area, h('div.row', select([...new Set([...fonts, l.font || 'Anuphan'])].map(f => [f, f]), l.font, v => { l.font = v; document.fonts.load(`40px "${v}"`, l.text).then(kept) }, { 'aria-label': t('font'), style: 'flex:1' }), b, i, button('text-cursor-input', t('otherFont'), async () => { const f = await askText(t('otherFont'), l.font); if (f) { l.font = f.replace(/["\\]/g, ''); kept(); again() } }, { only: true })),
     choice([['left', t('left'), 'text-align-start'], ['center', t('middle'), 'text-align-center'], ['right', t('right'), 'text-align-end']], l.align || 'center', v => { l.align = v; kept() }), colourPick(l.color, v => { l.color = v; kept() }),
-    s('size', t('size'), { min: .01, max: .6, step: .002, usual: .09, show: v => Math.round(v * 1000) }), s('stroke', t('outline'), { min: 0, max: 40 }), l.stroke > 0 && colourPick(l.strokeColor || '#000000', v => { l.strokeColor = v; kept() }), s('shadow', t('shadow'), { min: 0, max: 100 }), s('space', t('spacing'), { min: -10, max: 60 }),
+    s('size', t('size'), { min: .01, max: 1.2, step: .002, usual: .09, show: v => Math.round(v * 1000) }), s('stroke', t('outline'), { min: 0, max: 40 }), l.stroke > 0 && colourPick(l.strokeColor || '#000000', v => { l.strokeColor = v; kept() }), s('shadow', t('shadow'), { min: 0, max: 100 }), s('space', t('spacing'), { min: -10, max: 60 }),
+    h('h3', t('gradient')), colourPick(l.color2, v => { if (v) l.color2 = v; else delete l.color2; kept() }, true),
+    h('h3', t('glow')), colourPick(l.glow, v => { if (v) l.glow = v; else delete l.glow; kept() }, true),
+    s('depth', t('depth'), { min: 0, max: 30 }), l.depth > 0 && colourPick(l.depthColor || l.strokeColor || '#000000', v => { l.depthColor = v; kept() }),
     h('h3', t('textGround')), colourPick(l.back, v => { l.back = v; l.round ??= 30; kept(); again() }, true), l.back && s('round', t('corners'), { min: 0, max: 100 })]
 }

@@ -79,6 +79,7 @@ void main(){
 /** Two finished pictures become one while a film goes from one clip to the next. */
 const CHANGE = `uniform sampler2D src, next; uniform float at, kind; uniform vec2 size;
 vec4 A(vec2 p){ return p.x<0.||p.y<0.||p.x>1.||p.y>1. ? vec4(0,0,0,1) : texture(src,p); } vec4 B(vec2 p){ return p.x<0.||p.y<0.||p.x>1.||p.y>1. ? vec4(0,0,0,1) : texture(next,p); }
+vec4 C(vec2 p, float t){ return t<.5 ? A(p) : B(p); }
 void main(){ float t = at, e = t*t*(3.-2.*t); vec2 p = uv; int k = int(kind+.5);
  if(k==0) o = mix(A(p),B(p),t);
  else if(k==1) o = t<.5 ? A(p)*(1.-t*2.)+vec4(0,0,0,t*2.) : B(p)*(t*2.-1.)+vec4(0,0,0,2.-t*2.);
@@ -91,7 +92,15 @@ void main(){ float t = at, e = t*t*(3.-2.*t); vec2 p = uv; int k = int(kind+.5);
  else if(k==8){ o = mix(A((p-.5)/(1.+e*1.6)+.5), B((p-.5)*(1.45-.45*e)+.5), smoothstep(.25,.75,t)); }
  else if(k==9){ float r = sin(t*3.14159)*.035; vec4 s = vec4(0); for(int i=0;i<24;i++){ float a=float(i)*2.39996, q=sqrt((float(i)+.5)/24.)*r; vec2 d=vec2(cos(a)*size.y/size.x,sin(a))*q; s += mix(A(p+d),B(p+d),t); } o = s/24.; }
  else if(k==10){ float n = mix(400., 14., sin(t*3.14159)); vec2 g = vec2(n*size.x/size.y, n); p = (floor(p*g)+.5)/g; o = mix(A(p),B(p),step(.5,t)); }
- else { float a = atan(p.x-.5, p.y-.5)/6.28318+.5; o = mix(B(p),A(p),smoothstep(e*1.02-.02,e*1.02,a)); }
+ else if(k==11){ float a = atan(p.x-.5, p.y-.5)/6.28318+.5; o = mix(B(p),A(p),smoothstep(e*1.02-.02,e*1.02,a)); }
+ else if(k==12) o = p.y < 1.-e ? A(p+vec2(0,e)) : B(p-vec2(0,1.-e));
+ else if(k==13){ float d = abs(p.x-.5); o = d < e*.5 ? B(p) : p.x < .5 ? A(p+vec2(e*.5,0)) : A(p-vec2(e*.5,0)); }
+ else if(k==14) o = mix(B(p),A(p),smoothstep(e*1.2-.2, e*1.2, (p.x+p.y)*.5));
+ else if(k==15){ vec2 r = vec2(size.x/size.y,1.), c = (p-.5)*r; float f = t<.5 ? t*2. : (1.-t)*2., a = f*1.5708*(t<.5 ? 1. : -1.); c = mat2(cos(a),-sin(a),sin(a),cos(a))*c*(1.+f*1.5); o = C(c/r+.5, t); }
+ else if(k==16) o = fract(p.y*8.) < e ? B(p) : A(p);
+ else if(k==17){ float l = 1.-abs(t-.5)*2.; vec4 s = vec4(0); for(int i=0;i<12;i++) s += C(.5+(p-.5)*(1.-float(i)*.022*l), t); o = mix(s/12., vec4(1), l*l*.85); }
+ else if(k==18){ float g = sin(t*3.14159), r = fract(sin(floor(p.y*28.)*91.7+floor(t*14.)*13.1)*43758.5); vec2 q = p+vec2((r-.5)*.16*g*step(.55,r+g*.3),0); float d = .014*g; o = vec4(C(q+vec2(d,0),t).r, C(q,t).g, C(q-vec2(d,0),t).b, 1.); }
+ else { vec2 d = p-.5; float r = length(d*vec2(size.x/size.y,1.)), w = sin(r*42.-t*18.)*.022*sin(t*3.14159); vec2 q = p+d/max(length(d),.001)*w; o = mix(A(q),B(q),smoothstep(.3,.7,t)); }
 }`
 const PLAIN = `uniform sampler2D src; uniform float alpha; void main(){ o = texture(src, uv)*alpha; }`
 

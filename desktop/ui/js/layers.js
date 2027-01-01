@@ -6,7 +6,25 @@ export const fonts = ['Anuphan', 'Kanit', 'Sarabun', 'Mali', 'Itim', 'Sriracha',
 export const textStyles = [
   { color: '#ffffff', shadow: 40 }, { color: '#ffffff', stroke: 12, strokeColor: '#071045' }, { color: '#071045', back: '#ffffff', round: 30 }, { color: '#ffffff', back: '#0052f5', round: 100 },
   { color: '#ffd34d', stroke: 14, strokeColor: '#000000', bold: true }, { color: '#ff3e6c', stroke: 16, strokeColor: '#ffffff', bold: true }, { color: '#ffffff', back: '#000000a0', round: 0 }, { color: '#7fffd4', glow: '#00c8ff' },
+  // Ones with a font of their own. They all write Thai.
+  { font: 'Kanit', bold: true, color: '#fff36b', color2: '#ff8a00', stroke: 10, strokeColor: '#3a1200' }, { font: 'Kanit', bold: true, color: '#ffffff', depth: 10, depthColor: '#e3174f', stroke: 6, strokeColor: '#e3174f' },
+  { font: 'Chonburi', color: '#ffe8a3', color2: '#c98a1b', shadow: 50 }, { font: 'Pattaya', color: '#ff5fa2', glow: '#ff9bd0' },
+  { font: 'Sriracha', color: '#ffffff', glow: '#39d5ff' }, { font: 'Charm', bold: true, color: '#fff7e0', stroke: 8, strokeColor: '#5b3a00', shadow: 30 },
+  { font: 'Itim', color: '#1d1d1d', back: '#ffe14d', round: 100 }, { font: 'Mali', bold: true, color: '#8ef0ff', color2: '#a970ff', stroke: 10, strokeColor: '#ffffff' },
+  { font: 'Kanit', bold: true, italic: true, color: '#ffffff', back: '#e3174f', round: 12 }, { font: 'Impact', color: '#ffffff', depth: 8, depthColor: '#000000', space: 4 },
+  { font: 'Sarabun', bold: true, color: '#00ffa3', glow: '#00ff6a', space: 6 }, { font: 'Kanit', bold: true, color: '#ffffff', color2: '#7ad7ff', depth: 6, depthColor: '#0b2a6b' },
 ]
+/** What a style changes, so that choosing one takes away what the one before it added. */
+export const styleKeys = ['font', 'bold', 'italic', 'color', 'color2', 'stroke', 'strokeColor', 'back', 'round', 'shadow', 'glow', 'depth', 'depthColor', 'space']
+/** Gives words a style. A style without a font of its own keeps the font they have. */
+export function applyStyle(l, s) { for (const k of styleKeys) if (k !== 'font') delete l[k]; Object.assign(l, s) }
+/** A small picture of a style, to choose it by. */
+export function styleSample(s) {
+  const c = h('canvas', { width: 120, height: 90, style: 'width:100%;display:block' }), x = c.getContext('2d'), font = s.font || 'Anuphan'
+  x.fillStyle = '#7d8bb5'; x.fillRect(0, 0, 120, 90)
+  Promise.all([400, 700].map(w => document.fonts.load(`${s.italic ? 'italic ' : ''}${w} 40px "${font}"`, 'กA').catch(() => { }))).then(() => drawLayer(x, { kind: 'text', text: 'กข', font: 'Anuphan', size: .45, x: .5, y: .5, ...s }, (a, b) => [a * 120, b * 90], 90))
+  return c
+}
 export const shapes = ['rect', 'round', 'ellipse', 'line', 'arrow', 'triangle', 'star', 'heart', 'bubble', 'check']
 export const stickers = '😀😂🥰😍😎🤩🥳😭😱🤔👍👏🙏💪🫶❤️🔥✨⭐🎉🎂🎁🌈☀️🌙⚡❄️🌸🌻🍀🐱🐶🐻🐼🦊🦁🐰🐘🍜🍚🍕🍰☕🧋✈️🏖️🏔️🚗📍📷🎬🎵💯✅❌❓❗➡️⬅️⬆️⬇️🇹🇭'
 const cut = new Intl.Segmenter('en', { granularity: 'grapheme' })
@@ -98,8 +116,14 @@ export function drawLayer(c, l, at, unit) {
     c.lineJoin = 'round'
     if (l.shadow) { c.shadowColor = `rgba(0,0,0,${Math.min(1, l.shadow / 60)})`; c.shadowBlur = l.shadow * .3 * k; c.shadowOffsetY = l.shadow * .08 * k }
     if (l.glow) { c.shadowColor = l.glow; c.shadowBlur = 30 * k; c.fillStyle = l.glow; each((t, x, y) => c.fillText(t, x, y)) }
+    // Letters that stand out like a block: the same words again, a step further each time.
+    if (l.depth) {
+      c.fillStyle = l.depthColor || l.strokeColor || '#000'
+      for (let i = Math.round(l.depth); i > 0; i--) each((t, x, y) => { if (l.stroke) { c.strokeStyle = c.fillStyle; c.lineWidth = l.stroke; c.strokeText(t, x + i, y + i) } c.fillText(t, x + i, y + i) })
+      c.shadowColor = 'transparent'
+    }
     if (l.stroke) { c.strokeStyle = l.strokeColor || '#000'; c.lineWidth = l.stroke; each((t, x, y) => c.strokeText(t, x, y)); c.shadowColor = 'transparent' }
-    c.fillStyle = l.color || '#fff'
+    if (l.color2) { const f = c.createLinearGradient(0, -tall / 2, 0, tall / 2); f.addColorStop(0, l.color || '#fff'); f.addColorStop(1, l.color2); c.fillStyle = f } else c.fillStyle = l.color || '#fff'
     each((t, x, y) => c.fillText(t, x, y))
   } else if (l.kind === 'shape') {
     c.beginPath()

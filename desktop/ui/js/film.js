@@ -3,9 +3,9 @@ import { api, button, choice, clamp, clock, copy, dialog, endOf, failed, field, 
 import { drop, push } from './app.js'
 import { FLAT } from './gl.js'
 import { looks } from './looks.js'
-import { FilmPainter, Sources, changes, fitted, textMotions, wordsReady, writeFilm } from './film-draw.js'
+import { FilmPainter, Sources, changeIcons, changes, clipMotions, fitted, motionTime, textMotions, wordsReady, writeFilm } from './film-draw.js'
 import { cut, emptyFilm, find, lay, longOf, loudAt, moveClip, movement, newClip, newId, placeAt, readSubtitles, soundsOf, startOf, trim } from './film-model.js'
-import { drawLayer, handles, hits, shapes, stickerList, textStyles } from './layers.js'
+import { applyStyle, drawLayer, fontsReady, handles, hits, shapes, stickerList, styleSample, textStyles } from './layers.js'
 import { adjusters, colourPick, textSettings } from './photo.js'
 import { itemsFrom, pick, soundEnds } from './pick.js'
 import { playable } from './viewer.js'
@@ -112,7 +112,7 @@ export async function openFilm(items = [], path = null) {
   const local = c => now - startOf(p, c.id)
   const boxOf = c => { const a = placeAt(c, clamp(local(c), 0, longOf(c))), [w, g] = fitted(c, c.w, c.h, p.w, p.h); return { kind: 'clip', x: .5 + a.x, y: .5 + a.y, w: w * a.scale / 100 / p.h, h: g * a.scale / 100 / p.h, turn: a.turn } }
   const visible = f => f && f.track !== 'sounds' && now >= startOf(p, f.clip.id) - .001 && now <= startOf(p, f.clip.id) + longOf(f.clip) + .001
-  const target = () => { const f = picked(); return playing || !visible(f) ? null : f.track === 'texts' ? f.clip.layer : boxOf(f.clip) }
+  const target = () => { const f = picked(); return playing || !visible(f) || f.clip.locked || f.clip.hidden ? null : f.track === 'texts' ? f.clip.layer : boxOf(f.clip) }
   const drawHandles = handles(over, () => shown, target, c => {
     const f = picked()
     if (f.track === 'texts') Object.assign(f.clip.layer, c)
@@ -183,7 +183,8 @@ export async function openFilm(items = [], path = null) {
   stage.addEventListener('pointerdown', e => {
     if (e.button || playing) return
     const [x, y] = spot(e), shape = p.w / p.h, here = c => now >= startOf(p, c.id) && now < startOf(p, c.id) + longOf(c)
-    const hit = [...p.texts].reverse().find(l => here(l) && hits(l.layer, x, y, shape)) || [...p.over].reverse().find(c => here(c) && hits(boxOf(c), x, y, shape)) || place.main.findLast(m => here(m.clip) && hits(boxOf(m.clip), x, y, shape))?.clip
+    const free = c => here(c) && !c.locked && !c.hidden
+    const hit = [...p.texts].reverse().find(l => free(l) && hits(l.layer, x, y, shape)) || [...p.over].reverse().find(c => free(c) && hits(boxOf(c), x, y, shape)) || place.main.findLast(m => free(m.clip) && hits(boxOf(m.clip), x, y, shape))?.clip
     if (hit?.id !== chosen) choose(hit?.id || null)
     if (!hit) return
     const f = picked(), from = f.track === 'texts' ? { x: f.clip.layer.x, y: f.clip.layer.y } : placeAt(f.clip, local(f.clip))
@@ -193,14 +194,40 @@ export async function openFilm(items = [], path = null) {
       if (!moved && Math.hypot((a - x) * shown.w, (b - y) * shown.h) < 4) return
       moved = true
       const mid = f.track === 'texts' ? .5 : 0, to = { x: from.x + a - x, y: from.y + b - y }
+      // Shift keeps it on one line; a clip or words can also keep their height.
+      if (f.clip.lockY) to.y = from.y
+      else if (v.shiftKey) { if (Math.abs(a - x) * shown.w > Math.abs(b - y) * shown.h) to.y = from.y; else to.x = from.x }
       if (Math.abs(to.x - mid) < .012) to.x = mid
-      if (Math.abs(to.y - mid) < .012) to.y = mid
+      if (Math.abs(to.y - mid) < .012 && !f.clip.lockY) to.y = mid
+      guides(to.x === mid, to.y === mid)
       f.track === 'texts' ? Object.assign(f.clip.layer, to) : moveClip(f.clip, local(f.clip), to)
       draw()
-    }, u = () => { removeEventListener('pointermove', m); removeEventListener('pointerup', u); if (moved) { kept(); show(tool) } }
+    }, u = () => { removeEventListener('pointermove', m); removeEventListener('pointerup', u); guides(); if (moved) { kept(); show(tool) } }
     addEventListener('pointermove', m); addEventListener('pointerup', u)
   })
   stage.addEventListener('dblclick', () => { if (picked()?.track === 'texts') panel.querySelector('textarea')?.focus() })
+  /** Lines through the middle of the picture while something is dragged. They are bright when it sits on them. */
+  const across = h('i.guide.across', { hidden: true }), upDown = h('i.guide.updown', { hidden: true })
+  over.append(across, upDown)
+  function guides(x, y) {
+    const on = x !== undefined
+    across.hidden = upDown.hidden = !on
+    if (!on) return
+    Object.assign(upDown.style, { left: shown.left + shown.w / 2 + 'px', top: shown.top + 'px', height: shown.h + 'px' })
+    Object.assign(across.style, { top: shown.top + shown.h / 2 + 'px', left: shown.left + 'px', width: shown.w + 'px' })
+    upDown.classList.toggle('on', x); across.classList.toggle('on', y)
+  }
+  // The wheel over the chosen words or clip makes them larger or smaller.
+  stage.addEventListener('wheel', e => {
+    const f = picked(), l = target()
+    if (!l || e.ctrlKey) return
+    e.preventDefault()
+    const k = Math.exp(-e.deltaY / 500)
+    if (f.track === 'texts') f.clip.layer.size = clamp(f.clip.layer.size * k, .01, 3)
+    else { const at = local(f.clip); moveClip(f.clip, at, { scale: clamp(placeAt(f.clip, at).scale * k, 2, 2000) }) }
+    draw(); clearTimeout(wheeling); wheeling = setTimeout(() => { kept(); show(tool) }, 400)
+  }, { passive: false })
+  let wheeling
 
   // ---- The timeline ----
   const LEFT = 14
@@ -282,8 +309,9 @@ export async function openFilm(items = [], path = null) {
     }
     const w = Math.max(6, longOf(c) * zoom - 1)
     v.classList.toggle('on', c.id === chosen)
+    v.classList.toggle('off', !!c.hidden)
     Object.assign(v.style, { left: LEFT + at * zoom + 'px', top: y + 'px', width: w + 'px', height: high + 'px' })
-    v.children[1].replaceChildren(...[c.speed && c.speed !== 1 && `${+c.speed.toFixed(2)}× `, c.keys?.length && icon('move', 12), (c.adj || c.look) && icon('sliders-horizontal', 12), c.video && !c.volume && icon('volume-x', 12), track === 'texts' ? (c.layer.text || t(c.layer.kind === 'shape' ? 'shape_' + c.layer.shape : 'picture')).split('\n')[0] : nameOf(c.path)].filter(Boolean))
+    v.children[1].replaceChildren(...[c.locked && icon('lock', 12), c.hidden && icon('eye-off', 12), c.speed && c.speed !== 1 && `${+c.speed.toFixed(2)}× `, c.keys?.length && icon('move', 12), (c.adj || c.look) && icon('sliders-horizontal', 12), c.video && !c.volume && icon('volume-x', 12), track === 'texts' ? (c.layer.text || t(c.layer.kind === 'shape' ? 'shape_' + c.layer.shape : 'picture')).split('\n')[0] : nameOf(c.path)].filter(Boolean))
     if (track !== 'texts') fillClip(v, c, w, high, track)
   }
   const strips = new Map(), waves = new Map()
@@ -421,12 +449,15 @@ export async function openFilm(items = [], path = null) {
     media: () => [headline(t('media')), button('image-plus', t('addMedia'), () => addFromLibrary(), { cls: 'main' }), button('layers', t('addOnTop'), () => addFromLibrary(true)), button('music', t('addSound'), askSounds), button('captions', t('addSubtitles'), safely(async () => { const [f] = await api('choose', { kind: 'files', title: t('addSubtitles'), filters: [{ name: 'SRT, VTT', ends: ['srt', 'vtt'] }] }); if (f) addSubtitles(f) })), h('p.hint', t('mediaHint'))],
     text() {
       const f = picked(), l = f?.track === 'texts' && f.clip.layer.kind === 'text' ? f.clip : null
-      const styles = h('div.grid', textStyles.map(s => { const c = h('canvas', { width: 120, height: 90, style: 'width:100%;display:block' }), x = c.getContext('2d'); x.fillStyle = '#7d8bb5'; x.fillRect(0, 0, 120, 90); document.fonts.load('400 40px Anuphan', 'กA').then(() => drawLayer(x, { kind: 'text', text: 'กข', font: 'Anuphan', size: .5, x: .5, y: .5, ...s }, (a, b) => [a * 120, b * 90], 90)); return h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (!l) return addLayer({ ...textLayer(), ...s }); for (const k of ['stroke', 'strokeColor', 'back', 'round', 'shadow', 'glow', 'bold']) delete l.layer[k]; Object.assign(l.layer, s); kept(); again() } }, c) }))
-      return [headline(t('text'), l && button('plus', t('addText'), () => addLayer(textLayer()), { only: true })), !l && button('plus', t('addText'), () => addLayer(textLayer()), { cls: 'main' }), l && [textSettings(l.layer, () => { draw(); drawTimeline() }, kept, again), timing(l)], h('h3', t('style')), styles]
+      const styles = h('div.grid', textStyles.map(s => h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (!l) { const n = textLayer(); applyStyle(n, s); return fontsReady([n]).then(() => addLayer(n)) } applyStyle(l.layer, s); wordsReady(p).then(() => { kept(); again() }) } }, styleSample(s))))
+      const middle = w => { if (w.x) l.layer.x = .5; if (w.y) l.layer.y = .5; draw() }
+      return [headline(t('text'), l && button('plus', t('addText'), () => addLayer(textLayer()), { only: true })), !l && button('plus', t('addText'), () => addLayer(textLayer()), { cls: 'main' }), l && [textSettings(l.layer, () => { draw(); drawTimeline() }, kept, again), h('h3', t('middle')), placing(l, middle), timing(l)], h('h3', t('style')), styles]
     },
     stickers() {
       const f = picked(), l = f?.track === 'texts' && f.clip.layer.kind !== 'text' ? f.clip : null
-      return [headline(t('stickers')), l && [l.layer.kind === 'shape' && [h('h3', t('line')), slider(t('thickness'), l.layer.line, { min: 0, max: .08, step: .002, usual: .01, show: v => Math.round(v * 500), ...live(l.layer, 'line') }), colourPick(l.layer.color, v => { l.layer.color = v; kept() }), h('h3', t('fill')), colourPick(l.layer.fill, v => { l.layer.fill = v; kept() }, true)], slider(t('opacity'), l.layer.alpha ?? 100, { min: 5, max: 100, usual: 100, ...live(l.layer, 'alpha') }), timing(l)],
+      return [headline(t('stickers')), l && [l.layer.kind === 'shape' && [h('h3', t('line')), slider(t('thickness'), l.layer.line, { min: 0, max: .08, step: .002, usual: .01, show: v => Math.round(v * 500), ...live(l.layer, 'line') }), colourPick(l.layer.color, v => { l.layer.color = v; kept() }), h('h3', t('fill')), colourPick(l.layer.fill, v => { l.layer.fill = v; kept() }, true)], l.layer.kind === 'sticker' && slider(t('size'), l.layer.size, { min: .02, max: 1.2, step: .005, usual: .2, show: v => Math.round(v * 1000), ...live(l.layer, 'size') }),
+        l.layer.kind !== 'sticker' && l.layer.w !== undefined && slider(t('size'), 100, { min: 10, max: 400, usual: 100, show: v => v + '%', input: v => { const k = v / 100 / (l.grown || 1); l.layer.w *= k; l.layer.h *= k; l.grown = v / 100; draw() }, change: () => { delete l.grown; kept(); again() } }),
+        slider(t('opacity'), l.layer.alpha ?? 100, { min: 5, max: 100, usual: 100, ...live(l.layer, 'alpha') }), h('h3', t('middle')), placing(l, w => { if (w.x) l.layer.x = .5; if (w.y) l.layer.y = .5; draw() }), timing(l)],
         h('h3', t('shapes')), h('div.grid', shapes.map(s => { const c = h('canvas', { width: 80, height: 60, style: 'width:56px' }); drawLayer(c.getContext('2d'), { kind: 'shape', shape: s, x: .5, y: .5, w: .9, h: s === 'line' ? .1 : .7, line: .06, color: getComputedStyle(el).color }, (a, b) => [a * 80, b * 60], 60); return h('button', { title: t('shape_' + s), 'aria-label': t('shape_' + s), onclick: () => addLayer({ kind: 'shape', shape: s, w: .4, h: s === 'line' ? .04 : s === 'arrow' ? .18 : .3, line: .012, color: '#ff3e4d', fill: null }) }, c) })),
         h('h3', t('emoji')), h('div.grid', stickerList.map(s => h('button', { onclick: () => addLayer({ kind: 'sticker', text: s, size: .2 }, 'pop') }, s)))]
     },
@@ -440,6 +471,7 @@ export async function openFilm(items = [], path = null) {
           heard && [h('h3', t('sound')), slider(t('volume'), c.volume, { min: 0, max: 200, usual: 100, show: v => v + '%', ...live(c, 'volume') }), slider(t('fadeIn'), c.fadeIn || 0, { min: 0, max: 5, step: .1, show: v => t('seconds', v), ...live(c, 'fadeIn') }), slider(t('fadeOut'), c.fadeOut || 0, { min: 0, max: 5, step: .1, show: v => t('seconds', v), ...live(c, 'fadeOut') })],
           track !== 'sounds' && [h('h3', t('picture')), choice([['contain', t('fitWhole')], ['cover', t('fitFill')], ['blur', t('fitBlur')]], c.fit, v => { c.fit = v; kept() }), slider(t('size'), a.scale, { min: 5, max: 400, usual: 100, show: v => Math.round(v) + '%', ...put('scale') }), slider(t('angle'), a.turn, { min: -180, max: 180, show: v => Math.round(v) + '°', ...put('turn') }), slider(t('opacity'), a.alpha, { min: 0, max: 100, usual: 100, ...put('alpha') }),
             h('div.grid.two', button('flip-vertical-2', t('mirrorX'), () => { c.flipX = !c.flipX; kept() }), button('flip-horizontal-2', t('mirrorY'), () => { c.flipY = !c.flipY; kept() })), cropping(c),
+            h('h3', t('middle')), placing(c, w => { moveClip(c, l(), { ...w.x && { x: 0 }, ...w.y && { y: 0 } }); draw() }),
             track === 'over' && field(t('blend'), select(['normal', 'multiply', 'screen', 'add'].map(b => [b, t('blend_' + b)]), c.blend || 'normal', v => { c.blend = v; kept() }))],
           h('div.grid.two', clipMenu().filter(m => m.run && !m.off && !['trash-2', 'copy', 'scissors', 'clipboard-list', 'clipboard-paste'].includes(m.ic)).map(m => button(m.ic, m.text, m.run)))]
       }, () => true)
@@ -452,21 +484,51 @@ export async function openFilm(items = [], path = null) {
     }),
     motion: () => clipOnly((c, { track }) => {
       const l = clamp(local(c), 0, longOf(c)), near = c.keys?.find(k => Math.abs(k.t - l) < .06), kinds = [['none', 'ban'], ['in', 'zoom-in'], ['out', 'zoom-out'], ['left', 'arrow-left'], ['right', 'arrow-right'], ['up', 'arrow-up']]
-      return track === 'sounds' ? [h('p.hint', t('chooseClip'))] : [headline(t('motion')), h('div.grid.two', kinds.map(([k, ic]) => button(ic, t('move_' + k), () => { movement(c, k); kept(); again() }))), h('h3', t('keyPoints')), h('p.hint', t('keyHint')),
+      return track === 'sounds' ? [h('p.hint', t('chooseClip'))] : [headline(t('motion')), h('div.grid.two', kinds.map(([k, ic]) => button(ic, t('move_' + k), () => { movement(c, k); kept(); again() }))),
+        h('h2', t('appear')), h('p.hint', t('appearHint')), comings(c, clipMotions, 'appear', 'appearOut', longOf(c), () => startOf(p, c.id)),
+        button('copy-check', t('toAllClips'), () => { p[track].forEach(o => { for (const k of ['appear', 'appearOut', 'inLong', 'outLong']) if (c[k] !== undefined) o[k] = c[k]; else delete o[k] }); kept(); toast(t('done')) }),
+        h('h3', t('keyPoints')), h('p.hint', t('keyHint')),
         button(near ? 'diamond-minus' : 'diamond-plus', near ? t('removeKey') : t('addKey'), () => { if (near) { c.keys.splice(c.keys.indexOf(near), 1); if (!c.keys.length) delete c.keys } else { (c.keys ||= []).push({ ...placeAt(c, l), t: l }); c.keys.sort((a, b) => a.t - b.t) } kept(); again() }),
         c.keys?.length > 0 && h('div.chips', c.keys.map(k => h('button.chip', { 'aria-pressed': String(k === near), onclick: () => { seek(startOf(p, c.id) + k.t); setTimeout(again) } }, clock(k.t, true)))), c.keys?.length > 0 && toggle(t('evenPace'), c.even, v => { c.even = v; kept() })]
     }),
     change: () => clipOnly((c, { track, n }) => {
       if (track !== 'main' || !n) return [headline(t('transition')), h('p.hint', t('changeHint'))]
       const set = kind => { c.change = kind ? { kind, long: c.change?.long || .8 } : undefined; if (!kind) delete c.change; kept(); again() }
-      return [headline(t('transition')), h('div.grid.changes', [null, ...changes].map(k => h('button', { 'aria-pressed': String((c.change?.kind || null) === k), onclick: () => { set(k); if (k) preview(c) } }, icon({ null: 'ban', fade: 'blend', black: 'moon', white: 'sun', slideLeft: 'arrow-left', slideRight: 'arrow-right', slideUp: 'arrow-up', wipe: 'panel-left', circle: 'circle', zoom: 'zoom-in', blur: 'droplets', pixel: 'grid-2x2', clock: 'clock' }[k], 20), k ? t('change_' + k) : t('none')))),
+      return [headline(t('transition')), h('div.grid.changes', [null, ...changes].map(k => h('button', { 'aria-pressed': String((c.change?.kind || null) === k), onclick: () => { set(k); if (k) preview(c) } }, icon(changeIcons[k], 20), k ? t('change_' + k) : t('none')))),
         c.change && slider(t('duration'), c.change.long, { min: .1, max: 4, step: .1, usual: .8, show: v => t('seconds', v.toFixed(1)), input: v => { c.change.long = v; refresh() }, change: kept }), button('copy-check', t('toAllClips'), () => { p.main.forEach((o, i) => { if (i) c.change ? o.change = copy(c.change) : delete o.change }); kept(); toast(t('done')) })]
     }),
+    layers() {
+      const name = (c, track) => track === 'texts' ? (c.layer.text || t(c.layer.kind === 'shape' ? 'shape_' + c.layer.shape : 'picture')).split('\n')[0] : nameOf(c.path)
+      const kind = (c, track) => track === 'texts' ? ({ text: 'type', sticker: 'smile', shape: 'shapes', picture: 'image' }[c.layer.kind] || 'type') : track === 'sounds' ? 'music' : c.video ? 'video' : 'image'
+      const flip = (c, k) => { if (c[k]) delete c[k]; else c[k] = true; kept(); again() }
+      const row = (c, track, list) => {
+        const n = list.indexOf(c), order = track === 'texts' || track === 'over'
+        return h('div.layer' + (c.id === chosen ? '.on' : '') + (c.hidden ? '.off' : ''),
+          h('button.pick', { onclick: () => { const at = startOf(p, c.id); if (now < at || now >= at + longOf(c)) seek(at + Math.min(.5, longOf(c) / 2)); choose(c.id) } }, icon(kind(c, track), 16), h('span', name(c, track)), h('small', clock(startOf(p, c.id)))),
+          order && act('chevron-up', t('forward'), () => { list.splice(n, 1); list.splice(n + 1, 0, c); kept(); again() }), order && act('chevron-down', t('backward'), () => { list.splice(n, 1); list.splice(Math.max(0, n - 1), 0, c); kept(); again() }),
+          track !== 'sounds' && h('button.only', { title: t(c.hidden ? 'show' : 'hide'), 'aria-label': t(c.hidden ? 'show' : 'hide'), 'aria-pressed': String(!!c.hidden), onclick: () => flip(c, 'hidden') }, icon(c.hidden ? 'eye-off' : 'eye', 16)),
+          track !== 'sounds' && h('button.only', { title: t(c.locked ? 'unlockLayer' : 'lockLayer'), 'aria-label': t(c.locked ? 'unlockLayer' : 'lockLayer'), 'aria-pressed': String(!!c.locked), onclick: () => flip(c, 'locked') }, icon(c.locked ? 'lock' : 'lock-open', 16)))
+      }
+      // What is drawn last lies on top, so it comes first.
+      const group = (title, track, list) => list.length > 0 && [h('h3', title), h('div.layers', [...list].reverse().map(c => row(c, track, list)))]
+      return [headline(t('layers')), h('p.hint', t('layersHint')), group(t('layerTexts'), 'texts', p.texts), group(t('layerOver'), 'over', p.over), group(t('layerMain'), 'main', [...p.main].reverse()), group(t('layerSounds'), 'sounds', p.sounds), !p.main.length && !p.texts.length && h('p.hint', t('startHint'))]
+    },
     key: () => clipOnly(c => [headline(t('greenScreen')), toggle(t('greenScreen'), !!c.key, v => { c.key = v ? { color: '#00d300', amount: 40 } : undefined; if (!v) delete c.key; kept(); again() }), h('p.hint', t('greenHint')), c.key && [slider(t('tolerance'), c.key.amount, { min: 1, max: 100, usual: 40, ...live(c.key, 'amount') }), h('h3', t('colour')), h('div.chips', [['#00d300', t('green')], ['#0047ff', t('blue')]].map(([v, text]) => h('button.chip', { 'aria-pressed': String(c.key.color === v), onclick: () => { c.key.color = v; kept(); again() } }, text)), h('input', { type: 'color', value: c.key.color, title: t('ownColour'), oninput: e => { c.key.color = e.target.value; draw() }, onchange: kept }))]]),
     format: () => [headline(t('videoFormat')), h('h3', t('ratio')), h('div.chips', sizes.map(([text, w, g]) => h('button.chip', { 'aria-pressed': String(Math.abs(w / g - p.w / p.h) < .01), onclick: () => { p.w = w; p.h = g; kept(); again() } }, text))), h('h3', t('frameRate')), h('div.chips', [24, 25, 30, 50, 60].map(f => h('button.chip', { 'aria-pressed': String(p.fps === f), onclick: () => { p.fps = f; kept(); again() } }, String(f)))), h('h3', t('background')), colourPick(p.ground, v => { p.ground = v; kept() })],
   }
   const cropping = c => { const b = c.box ||= [0, 0, 0, 0], one = (k, text) => slider(text, Math.round(b[k] * 100), { min: 0, max: 90, show: v => v + '%', input: v => { b[k] = v / 100; draw() }, change: kept }); return h('details', h('summary', icon('crop', 18), t('crop')), h('div', one(0, t('left')), one(2, t('right')), one(1, t('top')), one(3, t('bottom')))) }
-  const timing = l => [h('h3', t('motion')), h('div.chips', textMotions.filter(m => m !== 'type' || l.layer.kind === 'text').map(m => h('button.chip', { 'aria-pressed': String((l.motion || 'none') === m), onclick: () => { l.motion = m; kept(); again(); now = l.at; play(true); setTimeout(() => playing && play(false), 1300) } }, t('text_' + m)))), slider(t('duration'), l.long, { min: .2, max: 30, step: .1, usual: 3, show: v => t('seconds', v.toFixed(1)), input: v => { l.long = v; refresh() }, change: kept })]
+  /** How a thing comes in and goes out: a kind and seconds for each. `at()` is when it starts in the film. */
+  function comings(o, kinds, inKey, outKey, long, at) {
+    const auto = motionTime(long), same = o[inKey] === 'type' ? 'none' : o[inKey] || 'none', goes = o[outKey] ?? same
+    const tryIt = coming => { now = coming ? at() : Math.max(at(), at() + long - (o.outLong ?? auto) - .3); play(true); setTimeout(() => playing && play(false), ((coming ? o.inLong : o.outLong) ?? auto) * 1000 + 700) }
+    // Going out as it came in needs no setting of its own, so it follows when the way in changes.
+    const chips = (key, value, coming) => h('div.chips', kinds.map(m => h('button.chip', { 'aria-pressed': String(value === m), onclick: () => { o[key] = m; if (!coming && m === same) delete o[key]; kept(); again(); if (m !== 'none') tryIt(coming) } }, t('text_' + m))))
+    const time = (key, coming) => slider(t('duration'), o[key] ?? auto, { min: 0, max: Math.min(5, long), step: .05, usual: auto, show: v => t('seconds', v.toFixed(2)), input: v => { o[key] = v; draw() }, change: () => { kept(); tryIt(coming) } })
+    return [h('h3', t('comingIn')), chips(inKey, o[inKey] || 'none', true), time('inLong', true), h('h3', t('goingOut')), chips(outKey, goes, false), time('outLong', false)]
+  }
+  const timing = l => [comings(l, textMotions.filter(m => m !== 'type' || l.layer.kind === 'text'), 'motion', 'motionOut', l.long, () => l.at), h('h3', t('duration')), slider(t('duration'), l.long, { min: .2, max: 30, step: .1, usual: 3, show: v => t('seconds', v.toFixed(1)), input: v => { l.long = v; refresh() }, change: () => { kept(); again() } })]
+  /** Places words or a clip in the middle, and keeps their height while they are dragged. */
+  const placing = (o, set) => [h('div.grid.two', button('align-center-vertical', t('centreAcross'), () => { set({ x: true }); kept() }), button('align-center-horizontal', t('centreUpDown'), () => { set({ y: true }); kept() })), toggle(t('lockUpDown'), !!o.lockY, v => { if (v) o.lockY = true; else delete o.lockY; kept() }), h('p.hint', t('dragHint'))]
   function preview(c) { const m = lay(p).main.find(m => m.clip === c); now = Math.max(0, m.at - .3); play(true); setTimeout(() => playing && play(false), (m.over + .7) * 1000) }
   function drawLooks(c) {
     const s = sources.texture(c), g = film.painter
@@ -480,7 +542,7 @@ export async function openFilm(items = [], path = null) {
     }
     draw()
   }
-  const toolList = [['media', 'image-plus', 'media'], ['text', 'type', 'text'], ['stickers', 'smile', 'stickers'], null, ['clip', 'square-pen', 'clip'], ['adjust', 'sliders-horizontal', 'adjust'], ['looks', 'swatch-book', 'looks'], ['motion', 'move', 'motion'], ['change', 'blend', 'transition'], ['key', 'person-standing', 'greenScreen'], null, ['format', 'proportions', 'videoFormat']]
+  const toolList = [['media', 'image-plus', 'media'], ['layers', 'layers', 'layers'], ['text', 'type', 'text'], ['stickers', 'smile', 'stickers'], null, ['clip', 'square-pen', 'clip'], ['adjust', 'sliders-horizontal', 'adjust'], ['looks', 'swatch-book', 'looks'], ['motion', 'move', 'motion'], ['change', 'blend', 'transition'], ['key', 'person-standing', 'greenScreen'], null, ['format', 'proportions', 'videoFormat']]
   function show(name) {
     const at = panel.scrollTop, same = name === tool
     tool = name

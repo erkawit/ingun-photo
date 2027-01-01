@@ -2,11 +2,42 @@
 import { api, copy, send, url } from './core.js'
 import { Painter, mat, times } from './gl.js'
 import { hex } from './photo-draw.js'
-import { drawLayer, fontsReady, picturesReady } from './layers.js'
+import { drawLayer, fontsReady, picturesReady, sizeOf } from './layers.js'
 import { lay, longOf, placeAt, soundsOf } from './film-model.js'
 
-export const changes = ['fade', 'black', 'white', 'slideLeft', 'slideRight', 'slideUp', 'wipe', 'circle', 'zoom', 'blur', 'pixel', 'clock']
-export const textMotions = ['none', 'fade', 'rise', 'pop', 'slide', 'type']
+// The order is the one of the shader in gl.js, so new ones only go at the end.
+export const changes = ['fade', 'black', 'white', 'slideLeft', 'slideRight', 'slideUp', 'wipe', 'circle', 'zoom', 'blur', 'pixel', 'clock', 'slideDown', 'doors', 'diagonal', 'spin', 'blinds', 'flash', 'glitch', 'ripple']
+export const changeIcons = { null: 'ban', fade: 'blend', black: 'moon', white: 'sun', slideLeft: 'arrow-left', slideRight: 'arrow-right', slideUp: 'arrow-up', wipe: 'panel-left', circle: 'circle', zoom: 'zoom-in', blur: 'droplets', pixel: 'grid-2x2', clock: 'clock', slideDown: 'arrow-down', doors: 'columns', diagonal: 'triangle', spin: 'rotate-cw', blinds: 'rows', flash: 'sparkles', glitch: 'scan', ripple: 'radio' }
+export const textMotions = ['none', 'fade', 'rise', 'pop', 'slide', 'zoom', 'drop', 'spin', 'bounce', 'wipe', 'type']
+/** How pictures and videos come in and go out. They share the names of the motions of words. */
+export const clipMotions = ['none', 'fade', 'rise', 'pop', 'slide', 'zoom', 'drop', 'spin', 'bounce']
+const bounceOut = f => { const n = 7.5625, d = 2.75; return f < 1 / d ? n * f * f : f < 2 / d ? n * (f -= 1.5 / d) * f + .75 : f < 2.5 / d ? n * (f -= 2.25 / d) * f + .9375 : n * (f -= 2.625 / d) * f + .984375 }
+const backOut = f => 1 + 2.70158 * (f - 1) ** 3 + 1.70158 * (f - 1) ** 2
+/** How a thing that comes in or goes out differs from its place: `step` runs from 0 to 1 while it comes in, and back while it goes. */
+export function motionAt(kind, step, coming) {
+  const e = step >= 1 ? 1 : 1 - (1 - step) ** 3, m = { k: 1, dx: 0, dy: 0, turn: 0, alpha: 1 }
+  if (step >= 1 || kind === 'none' || kind === 'type') return m
+  if (kind === 'fade' || kind === 'wipe') m.alpha = kind === 'fade' ? e : 1
+  else if (kind === 'rise') { m.dy = (1 - e) * .08; m.alpha = e }
+  else if (kind === 'pop') { m.k = .3 + .7 * e; m.alpha = e }
+  else if (kind === 'slide') { m.dx = (1 - e) * (coming ? -.3 : .3); m.alpha = e }
+  else if (kind === 'zoom') { m.k = 1.8 - .8 * e; m.alpha = e }
+  else if (kind === 'drop') { m.dy = -(1 - bounceOut(step)) * .3; m.alpha = Math.min(1, step * 4) }
+  else if (kind === 'spin') { m.turn = (1 - e) * (coming ? -180 : 180); m.k = .4 + .6 * e; m.alpha = e }
+  else if (kind === 'bounce') { m.k = Math.max(.01, backOut(step)); m.alpha = Math.min(1, step * 3) }
+  return m
+}
+/** The part of the time at the start and the end that a thing needs to come in and go out, unless it has times of its own. */
+export const motionTime = long => Math.min(1, long / 2, .45)
+/**
+ * Whether a thing is coming in or going out at `t`, how, and how far. `o[inKey]` is how it comes in and `o[outKey]` how it
+ * goes; without one it goes as it came, except that typed words stay. `o.inLong` and `o.outLong` are the seconds each takes.
+ */
+export function phaseAt(o, t, long, inKey, outKey) {
+  const auto = motionTime(long), a = Math.min(o.inLong ?? auto, long), b = Math.min(o.outLong ?? auto, long), come = o[inKey] || 'none'
+  const go = o[outKey] ?? (come === 'type' ? 'none' : come), early = a > 0 ? t / a : 1, late = b > 0 ? (long - t) / b : 1
+  return early <= late ? { kind: come, step: Math.min(1, early), coming: true } : { kind: go, step: Math.min(1, late), coming: false }
+}
 const cutter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 /** How large a clip is before its own scale, in pixels of the film. */
@@ -15,6 +46,20 @@ export const fitted = (c, w, h, W, H) => { const k = (c.fit === 'cover' ? Math.m
 function mapOf(c, at, w, h, W, H) {
   const [dw, dh] = fitted(c, w, h, W, H).map(v => v * Math.max(.01, at.scale / 100)), a = -(at.turn || 0) * Math.PI / 180
   return times(mat((c.flipX ? -1 : 1) / dw, 0, .5, 0, (c.flipY ? -1 : 1) / dh, .5, 0, 0, 1), mat(Math.cos(a), -Math.sin(a), 0, Math.sin(a), Math.cos(a), 0, 0, 0, 1), mat(W, 0, -(.5 + at.x) * W, 0, H, -(.5 + at.y) * H, 0, 0, 1))
+}
+
+/** From the film to a sheet as large as the film, when what is on it is grown by `k`, moved and turned around (cx, cy). `r` is the width over the height. */
+function around(cx, cy, { k, dx, dy, turn }, r) {
+  const a = turn * Math.PI / 180, cos = Math.cos(a) / k, sin = Math.sin(a) / k, x = cx + dx, y = cy + dy
+  return mat(cos, sin / r, cx - cos * x - sin / r * y, -sin * r, cos, cy + sin * r * x - cos * y, 0, 0, 1)
+}
+/** Where a clip is while it comes in and goes out. */
+export function appearAt(c, place, t) {
+  if (!c.appear && !c.appearOut) return place
+  const { kind, step, coming } = phaseAt(c, t, longOf(c), 'appear', 'appearOut')
+  if (kind === 'none' || step >= 1) return place
+  const m = motionAt(kind, step, coming)
+  return { ...place, x: place.x + m.dx, y: place.y + m.dy, scale: place.scale * m.k, turn: (place.turn || 0) + m.turn, alpha: place.alpha * m.alpha }
 }
 
 export class FilmPainter {
@@ -29,14 +74,15 @@ export class FilmPainter {
       g.change(a.texture, b.texture, Math.min(1, (t - now[1].at) / now[1].over), Math.max(0, changes.indexOf(now[1].clip.change.kind)), W, H, film)
     } else { g.clear(film, W, H, ground); if (now.length) this.clip(now.at(-1), t, W, H, source, film, 'one') }
     over.forEach((m, n) => t >= m.at && t < m.end && this.clip(m, t, W, H, source, film, 'over' + n % 3))
-    for (const l of p.texts) if (t >= l.at && t < l.at + l.long) this.text(l, t - l.at, W, H, film)
+    for (const l of p.texts) if (!l.hidden && t >= l.at && t < l.at + l.long) this.text(l, t - l.at, W, H, film)
     if (screen) { g.size(W, H); g.plain(film.texture, W, H) }
     return film
   }
   clip({ clip: c, at }, t, W, H, source, to, name) {
+    if (c.hidden) return
     const s = source(c, t - at)
     if (!s) return
-    const g = this.painter, place = placeAt(c, t - at)
+    const g = this.painter, place = appearAt(c, placeAt(c, t - at), t - at)
     const graded = (c.adj || c.look) && g.grade(s.texture, s.w, s.h, { adj: c.adj, look: c.look, scale: 1 }, 'graded-' + name)
     if (graded) g.mips(graded)
     const texture = graded ? graded.texture : s.texture, size = [s.w, s.h]
@@ -44,9 +90,9 @@ export class FilmPainter {
     g.place(texture, size, mapOf(c, place, s.w, s.h, W, H), W, H, { alpha: place.alpha / 100, key: c.key ? c.key.amount / 100 : 0, keyColor: c.key ? hex(c.key.color) : [0, 1, 0], vignette: c.vignette || 0, grain: c.grain || 0, seed: Math.floor(t * 24) % 97, box: c.box ? [c.box[0], c.box[1], 1 - c.box[2], 1 - c.box[3]] : [0, 0, 1, 1] }, to, c.blend || 'normal')
   }
   text(l, t, W, H, to) {
-    const g = this.painter, layer = l.layer, left = l.long - t, near = Math.min(1, l.long / 2, .45), step = Math.min(t, left) / near, e = step >= 1 ? 1 : 1 - (1 - step) ** 3, kind = l.motion || 'none'
+    const g = this.painter, layer = l.layer, left = l.long - t, { kind, step, coming } = phaseAt(l, t, l.long, 'motion', 'motionOut'), e = step >= 1 ? 1 : 1 - (1 - step) ** 3
     let shown = layer
-    if (kind === 'type' && layer.kind === 'text') { const all = [...cutter.segment(layer.text)].map(s => s.segment), n = Math.min(all.length, Math.ceil(t / Math.min(.07, l.long * .6 / all.length))); if (n < all.length) shown = { ...layer, text: all.slice(0, n).join('') } }
+    if (kind === 'type' && layer.kind === 'text') { const all = [...cutter.segment(layer.text)].map(s => s.segment), n = Math.min(all.length, Math.ceil((coming ? t : left) / Math.min(.07, l.long * .6 / all.length))); if (n < all.length) shown = { ...layer, text: all.slice(0, n).join('') } }
     const key = JSON.stringify([shown, W, H])
     let w = this.words.get(l.id)
     if (w?.key !== key || !g.gl.isTexture(w.texture)) {
@@ -57,8 +103,11 @@ export class FilmPainter {
       g.fill(w.texture, c)
       this.words.set(l.id, w)
     }
-    const k = kind === 'pop' ? .3 + .7 * e : 1, dx = kind === 'slide' ? (1 - e) * (t < left ? -.3 : .3) : 0, dy = kind === 'rise' ? (1 - e) * .08 : 0
-    g.place(w.texture, [W, H], mat(1 / k, 0, layer.x - (layer.x + dx) / k, 0, 1 / k, layer.y - (layer.y + dy) / k, 0, 0, 1), W, H, { alpha: kind === 'none' || kind === 'type' ? 1 : e }, to, 'normal')
+    const m = motionAt(kind, step, coming)
+    // Only what has come so far shows, from the left edge of the words.
+    let box = [0, 0, 1, 1]
+    if (kind === 'wipe' && e < 1) { const half = sizeOf(layer)[0] * H / W / 2; box = coming ? [0, 0, layer.x - half + e * half * 2, 1] : [layer.x + half - e * half * 2, 0, 1, 1] }
+    g.place(w.texture, [W, H], around(layer.x, layer.y, m, W / H), W, H, { alpha: m.alpha, box }, to, 'normal')
   }
   /** Lets go of what belongs to clips that are gone. */
   tidy(p) { const there = new Set(p.texts.map(l => l.id)); for (const [id, w] of this.words) if (!there.has(id)) { this.painter.drop(w.texture); this.words.delete(id) } }
@@ -84,7 +133,7 @@ export async function loadPicture(c, most) {
 class Frames {
   constructor(c, fps, W, H) {
     // No more pixels than the film shows.
-    const most = Math.max(...[c, ...c.keys || []].map(k => (k.scale || 100) / 100)), [dw, dh] = fitted(c.fit === 'blur' ? { fit: 'contain' } : c, c.w, c.h, W, H), f = Math.min(1, Math.max(dw * most / c.w, dh * most / c.h, .05))
+    const most = Math.max(...[c, ...c.keys || []].map(k => (k.scale || 100) / 100)) * Math.max(...[c.appear, c.appearOut].map(k => ({ zoom: 1.8, bounce: 1.1 }[k] || 1))), [dw, dh] = fitted(c.fit === 'blur' ? { fit: 'contain' } : c, c.w, c.h, W, H), f = Math.min(1, Math.max(dw * most / c.w, dh * most / c.h, .05))
     this.w = Math.max(2, Math.round(c.w * f)); this.h = Math.max(2, Math.round(c.h * f))
     this.size = this.w * this.h * 4
     this.stop = new AbortController()
