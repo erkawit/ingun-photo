@@ -27,8 +27,17 @@ export function motionAt(kind, step, coming) {
   else if (kind === 'bounce') { m.k = Math.max(.01, backOut(step)); m.alpha = Math.min(1, step * 3) }
   return m
 }
-/** The part of the time at the start and the end that a thing needs to come in and go out. */
+/** The part of the time at the start and the end that a thing needs to come in and go out, unless it has times of its own. */
 export const motionTime = long => Math.min(1, long / 2, .45)
+/**
+ * Whether a thing is coming in or going out at `t`, how, and how far. `o[inKey]` is how it comes in and `o[outKey]` how it
+ * goes; without one it goes as it came, except that typed words stay. `o.inLong` and `o.outLong` are the seconds each takes.
+ */
+export function phaseAt(o, t, long, inKey, outKey) {
+  const auto = motionTime(long), a = Math.min(o.inLong ?? auto, long), b = Math.min(o.outLong ?? auto, long), come = o[inKey] || 'none'
+  const go = o[outKey] ?? (come === 'type' ? 'none' : come), early = a > 0 ? t / a : 1, late = b > 0 ? (long - t) / b : 1
+  return early <= late ? { kind: come, step: Math.min(1, early), coming: true } : { kind: go, step: Math.min(1, late), coming: false }
+}
 const cutter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 /** How large a clip is before its own scale, in pixels of the film. */
@@ -46,9 +55,10 @@ function around(cx, cy, { k, dx, dy, turn }, r) {
 }
 /** Where a clip is while it comes in and goes out. */
 export function appearAt(c, place, t) {
-  const kind = c.appear || 'none', long = longOf(c), near = motionTime(long), step = Math.min(t, long - t) / near
+  if (!c.appear && !c.appearOut) return place
+  const { kind, step, coming } = phaseAt(c, t, longOf(c), 'appear', 'appearOut')
   if (kind === 'none' || step >= 1) return place
-  const m = motionAt(kind, step, t < long - t)
+  const m = motionAt(kind, step, coming)
   return { ...place, x: place.x + m.dx, y: place.y + m.dy, scale: place.scale * m.k, turn: (place.turn || 0) + m.turn, alpha: place.alpha * m.alpha }
 }
 
@@ -64,11 +74,12 @@ export class FilmPainter {
       g.change(a.texture, b.texture, Math.min(1, (t - now[1].at) / now[1].over), Math.max(0, changes.indexOf(now[1].clip.change.kind)), W, H, film)
     } else { g.clear(film, W, H, ground); if (now.length) this.clip(now.at(-1), t, W, H, source, film, 'one') }
     over.forEach((m, n) => t >= m.at && t < m.end && this.clip(m, t, W, H, source, film, 'over' + n % 3))
-    for (const l of p.texts) if (t >= l.at && t < l.at + l.long) this.text(l, t - l.at, W, H, film)
+    for (const l of p.texts) if (!l.hidden && t >= l.at && t < l.at + l.long) this.text(l, t - l.at, W, H, film)
     if (screen) { g.size(W, H); g.plain(film.texture, W, H) }
     return film
   }
   clip({ clip: c, at }, t, W, H, source, to, name) {
+    if (c.hidden) return
     const s = source(c, t - at)
     if (!s) return
     const g = this.painter, place = appearAt(c, placeAt(c, t - at), t - at)
@@ -79,9 +90,9 @@ export class FilmPainter {
     g.place(texture, size, mapOf(c, place, s.w, s.h, W, H), W, H, { alpha: place.alpha / 100, key: c.key ? c.key.amount / 100 : 0, keyColor: c.key ? hex(c.key.color) : [0, 1, 0], vignette: c.vignette || 0, grain: c.grain || 0, seed: Math.floor(t * 24) % 97, box: c.box ? [c.box[0], c.box[1], 1 - c.box[2], 1 - c.box[3]] : [0, 0, 1, 1] }, to, c.blend || 'normal')
   }
   text(l, t, W, H, to) {
-    const g = this.painter, layer = l.layer, left = l.long - t, near = motionTime(l.long), step = Math.min(t, left) / near, e = step >= 1 ? 1 : 1 - (1 - step) ** 3, kind = l.motion || 'none'
+    const g = this.painter, layer = l.layer, left = l.long - t, { kind, step, coming } = phaseAt(l, t, l.long, 'motion', 'motionOut'), e = step >= 1 ? 1 : 1 - (1 - step) ** 3
     let shown = layer
-    if (kind === 'type' && layer.kind === 'text') { const all = [...cutter.segment(layer.text)].map(s => s.segment), n = Math.min(all.length, Math.ceil(t / Math.min(.07, l.long * .6 / all.length))); if (n < all.length) shown = { ...layer, text: all.slice(0, n).join('') } }
+    if (kind === 'type' && layer.kind === 'text') { const all = [...cutter.segment(layer.text)].map(s => s.segment), n = Math.min(all.length, Math.ceil((coming ? t : left) / Math.min(.07, l.long * .6 / all.length))); if (n < all.length) shown = { ...layer, text: all.slice(0, n).join('') } }
     const key = JSON.stringify([shown, W, H])
     let w = this.words.get(l.id)
     if (w?.key !== key || !g.gl.isTexture(w.texture)) {
@@ -92,10 +103,10 @@ export class FilmPainter {
       g.fill(w.texture, c)
       this.words.set(l.id, w)
     }
-    const m = motionAt(kind, step, t < left)
+    const m = motionAt(kind, step, coming)
     // Only what has come so far shows, from the left edge of the words.
     let box = [0, 0, 1, 1]
-    if (kind === 'wipe' && e < 1) { const half = sizeOf(layer)[0] * H / W / 2; box = t < left ? [0, 0, layer.x - half + e * half * 2, 1] : [layer.x + half - e * half * 2, 0, 1, 1] }
+    if (kind === 'wipe' && e < 1) { const half = sizeOf(layer)[0] * H / W / 2; box = coming ? [0, 0, layer.x - half + e * half * 2, 1] : [layer.x + half - e * half * 2, 0, 1, 1] }
     g.place(w.texture, [W, H], around(layer.x, layer.y, m, W / H), W, H, { alpha: m.alpha, box }, to, 'normal')
   }
   /** Lets go of what belongs to clips that are gone. */
@@ -122,7 +133,7 @@ export async function loadPicture(c, most) {
 class Frames {
   constructor(c, fps, W, H) {
     // No more pixels than the film shows.
-    const most = Math.max(...[c, ...c.keys || []].map(k => (k.scale || 100) / 100)) * ({ zoom: 1.8, bounce: 1.1 }[c.appear] || 1), [dw, dh] = fitted(c.fit === 'blur' ? { fit: 'contain' } : c, c.w, c.h, W, H), f = Math.min(1, Math.max(dw * most / c.w, dh * most / c.h, .05))
+    const most = Math.max(...[c, ...c.keys || []].map(k => (k.scale || 100) / 100)) * Math.max(...[c.appear, c.appearOut].map(k => ({ zoom: 1.8, bounce: 1.1 }[k] || 1))), [dw, dh] = fitted(c.fit === 'blur' ? { fit: 'contain' } : c, c.w, c.h, W, H), f = Math.min(1, Math.max(dw * most / c.w, dh * most / c.h, .05))
     this.w = Math.max(2, Math.round(c.w * f)); this.h = Math.max(2, Math.round(c.h * f))
     this.size = this.w * this.h * 4
     this.stop = new AbortController()
