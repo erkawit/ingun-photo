@@ -3,9 +3,9 @@ import { api, button, choice, clamp, clock, copy, dialog, endOf, failed, field, 
 import { drop, push } from './app.js'
 import { FLAT } from './gl.js'
 import { looks } from './looks.js'
-import { FilmPainter, Sources, changes, fitted, textMotions, wordsReady, writeFilm } from './film-draw.js'
+import { FilmPainter, Sources, changeIcons, changes, clipMotions, fitted, textMotions, wordsReady, writeFilm } from './film-draw.js'
 import { cut, emptyFilm, find, lay, longOf, loudAt, moveClip, movement, newClip, newId, placeAt, readSubtitles, soundsOf, startOf, trim } from './film-model.js'
-import { drawLayer, handles, hits, shapes, stickerList, textStyles } from './layers.js'
+import { applyStyle, drawLayer, fontsReady, handles, hits, shapes, stickerList, styleSample, textStyles } from './layers.js'
 import { adjusters, colourPick, textSettings } from './photo.js'
 import { itemsFrom, pick, soundEnds } from './pick.js'
 import { playable } from './viewer.js'
@@ -421,7 +421,7 @@ export async function openFilm(items = [], path = null) {
     media: () => [headline(t('media')), button('image-plus', t('addMedia'), () => addFromLibrary(), { cls: 'main' }), button('layers', t('addOnTop'), () => addFromLibrary(true)), button('music', t('addSound'), askSounds), button('captions', t('addSubtitles'), safely(async () => { const [f] = await api('choose', { kind: 'files', title: t('addSubtitles'), filters: [{ name: 'SRT, VTT', ends: ['srt', 'vtt'] }] }); if (f) addSubtitles(f) })), h('p.hint', t('mediaHint'))],
     text() {
       const f = picked(), l = f?.track === 'texts' && f.clip.layer.kind === 'text' ? f.clip : null
-      const styles = h('div.grid', textStyles.map(s => { const c = h('canvas', { width: 120, height: 90, style: 'width:100%;display:block' }), x = c.getContext('2d'); x.fillStyle = '#7d8bb5'; x.fillRect(0, 0, 120, 90); document.fonts.load('400 40px Anuphan', 'กA').then(() => drawLayer(x, { kind: 'text', text: 'กข', font: 'Anuphan', size: .5, x: .5, y: .5, ...s }, (a, b) => [a * 120, b * 90], 90)); return h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (!l) return addLayer({ ...textLayer(), ...s }); for (const k of ['stroke', 'strokeColor', 'back', 'round', 'shadow', 'glow', 'bold']) delete l.layer[k]; Object.assign(l.layer, s); kept(); again() } }, c) }))
+      const styles = h('div.grid', textStyles.map(s => h('button', { style: 'padding:0;overflow:hidden', 'aria-label': t('style'), onclick: () => { if (!l) { const n = textLayer(); applyStyle(n, s); return fontsReady([n]).then(() => addLayer(n)) } applyStyle(l.layer, s); wordsReady(p).then(() => { kept(); again() }) } }, styleSample(s))))
       return [headline(t('text'), l && button('plus', t('addText'), () => addLayer(textLayer()), { only: true })), !l && button('plus', t('addText'), () => addLayer(textLayer()), { cls: 'main' }), l && [textSettings(l.layer, () => { draw(); drawTimeline() }, kept, again), timing(l)], h('h3', t('style')), styles]
     },
     stickers() {
@@ -452,14 +452,17 @@ export async function openFilm(items = [], path = null) {
     }),
     motion: () => clipOnly((c, { track }) => {
       const l = clamp(local(c), 0, longOf(c)), near = c.keys?.find(k => Math.abs(k.t - l) < .06), kinds = [['none', 'ban'], ['in', 'zoom-in'], ['out', 'zoom-out'], ['left', 'arrow-left'], ['right', 'arrow-right'], ['up', 'arrow-up']]
-      return track === 'sounds' ? [h('p.hint', t('chooseClip'))] : [headline(t('motion')), h('div.grid.two', kinds.map(([k, ic]) => button(ic, t('move_' + k), () => { movement(c, k); kept(); again() }))), h('h3', t('keyPoints')), h('p.hint', t('keyHint')),
+      return track === 'sounds' ? [h('p.hint', t('chooseClip'))] : [headline(t('motion')), h('div.grid.two', kinds.map(([k, ic]) => button(ic, t('move_' + k), () => { movement(c, k); kept(); again() }))),
+        h('h3', t('appear')), h('p.hint', t('appearHint')), h('div.chips', clipMotions.map(m => h('button.chip', { 'aria-pressed': String((c.appear || 'none') === m), onclick: () => { if (m === 'none') delete c.appear; else c.appear = m; kept(); again(); if (m !== 'none') { now = startOf(p, c.id); play(true); setTimeout(() => playing && play(false), 1300) } } }, t('text_' + m)))),
+        button('copy-check', t('toAllClips'), () => { p[track].forEach(o => { if (c.appear) o.appear = c.appear; else delete o.appear }); kept(); toast(t('done')) }),
+        h('h3', t('keyPoints')), h('p.hint', t('keyHint')),
         button(near ? 'diamond-minus' : 'diamond-plus', near ? t('removeKey') : t('addKey'), () => { if (near) { c.keys.splice(c.keys.indexOf(near), 1); if (!c.keys.length) delete c.keys } else { (c.keys ||= []).push({ ...placeAt(c, l), t: l }); c.keys.sort((a, b) => a.t - b.t) } kept(); again() }),
         c.keys?.length > 0 && h('div.chips', c.keys.map(k => h('button.chip', { 'aria-pressed': String(k === near), onclick: () => { seek(startOf(p, c.id) + k.t); setTimeout(again) } }, clock(k.t, true)))), c.keys?.length > 0 && toggle(t('evenPace'), c.even, v => { c.even = v; kept() })]
     }),
     change: () => clipOnly((c, { track, n }) => {
       if (track !== 'main' || !n) return [headline(t('transition')), h('p.hint', t('changeHint'))]
       const set = kind => { c.change = kind ? { kind, long: c.change?.long || .8 } : undefined; if (!kind) delete c.change; kept(); again() }
-      return [headline(t('transition')), h('div.grid.changes', [null, ...changes].map(k => h('button', { 'aria-pressed': String((c.change?.kind || null) === k), onclick: () => { set(k); if (k) preview(c) } }, icon({ null: 'ban', fade: 'blend', black: 'moon', white: 'sun', slideLeft: 'arrow-left', slideRight: 'arrow-right', slideUp: 'arrow-up', wipe: 'panel-left', circle: 'circle', zoom: 'zoom-in', blur: 'droplets', pixel: 'grid-2x2', clock: 'clock' }[k], 20), k ? t('change_' + k) : t('none')))),
+      return [headline(t('transition')), h('div.grid.changes', [null, ...changes].map(k => h('button', { 'aria-pressed': String((c.change?.kind || null) === k), onclick: () => { set(k); if (k) preview(c) } }, icon(changeIcons[k], 20), k ? t('change_' + k) : t('none')))),
         c.change && slider(t('duration'), c.change.long, { min: .1, max: 4, step: .1, usual: .8, show: v => t('seconds', v.toFixed(1)), input: v => { c.change.long = v; refresh() }, change: kept }), button('copy-check', t('toAllClips'), () => { p.main.forEach((o, i) => { if (i) c.change ? o.change = copy(c.change) : delete o.change }); kept(); toast(t('done')) })]
     }),
     key: () => clipOnly(c => [headline(t('greenScreen')), toggle(t('greenScreen'), !!c.key, v => { c.key = v ? { color: '#00d300', amount: 40 } : undefined; if (!v) delete c.key; kept(); again() }), h('p.hint', t('greenHint')), c.key && [slider(t('tolerance'), c.key.amount, { min: 1, max: 100, usual: 40, ...live(c.key, 'amount') }), h('h3', t('colour')), h('div.chips', [['#00d300', t('green')], ['#0047ff', t('blue')]].map(([v, text]) => h('button.chip', { 'aria-pressed': String(c.key.color === v), onclick: () => { c.key.color = v; kept(); again() } }, text)), h('input', { type: 'color', value: c.key.color, title: t('ownColour'), oninput: e => { c.key.color = e.target.value; draw() }, onchange: kept }))]]),
