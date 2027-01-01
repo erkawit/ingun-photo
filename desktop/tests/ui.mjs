@@ -152,7 +152,7 @@ const parts = {
     await tool('Layers')
     await p.click('.layer:has-text("ทริป") button[aria-label="Hide"]'); await until('the words are hidden', async () => (await words()).hidden === true)
     await p.click('.layer:has-text("ทริป") button[aria-label="Show"]'); await until('and shown again', async () => !(await words()).hidden)
-    await p.click('.layer:has-text("Mandel") button[aria-label="Lock"]'); await until('the picture is locked', async () => (await film()).main[1].locked === true)
+    await p.click('.layer:has-text("Mandel") button[aria-label="Lock"]'); await until('the picture is locked', async () => (await film()).main.find(c => c.path.endsWith('Mandel.jpg'))?.locked === true)
     await p.click('.layer:has-text("ทริป") .pick'); await p.waitForSelector('.panel textarea')
     writeFileSync(join(folder, 'words.srt'), '1\r\n00:00:00,500 --> 00:00:01,500\r\nสวัสดี\r\n\r\n2\r\n00:00:02,000 --> 00:00:03,250\r\nHello\r\nthere\r\n')
     ffmpeg('-f', 'lavfi', '-i', 'sine=220:d=2', join(folder, 'tune.wav'))
