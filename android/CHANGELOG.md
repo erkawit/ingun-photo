@@ -1,3 +1,7 @@
+# IngUn Photos 1.1.3
+
+- **Layers:** a title dragged down to another row stays there, also when it is the only title in its row. An empty row above stays, so other titles can be dropped in it, and the phone ticks each time a title changes row.
+
 # IngUn Photos 1.1.2
 
 - **Text size:** letting go of the size slider, or of letter spacing, outline or opacity, keeps the value it shows instead of jumping back.
