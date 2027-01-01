@@ -234,6 +234,47 @@ class CoreTest {
         assertTrue(Title(1, Words("Hi"), 0, 4 * SECOND, Entry.SLIDE).pose(50_000)!!.side < 0)
     }
 
+    @Test fun titlesComeInAndGoOutTheirOwnWays() {
+        // Without a way out or times of their own, titles move as they always did.
+        val old = Title(1, Words("Hi"), 0, 4 * SECOND, Entry.RISE)
+        assertEquals(0f, old.pose(3_900_000)!!.down, .001f)
+        assertTrue(old.pose(3_900_000)!!.alpha < .5f)
+        // Going out as it came in, a rising title rises on as it goes.
+        assertTrue(old.copy(exit = Entry.RISE).pose(3_900_000)!!.down < 0)
+        // In by dropping for a second, out by sliding for half a second.
+        val t = Title(1, Words("Hi"), 0, 4 * SECOND, Entry.DROP, exit = Entry.SLIDE, inTime = SECOND, outTime = SECOND / 2)
+        assertTrue(t.pose(SECOND / 2)!!.down < 0)
+        assertEquals(0f, t.pose(SECOND / 2)!!.side, .001f)
+        assertEquals(1f, t.pose(2 * SECOND)!!.alpha, .001f)
+        assertEquals(0f, t.pose(3_400_000)!!.side, .001f)
+        assertTrue(t.pose(3_800_000)!!.side > 0)
+        assertEquals(0f, t.pose(3_800_000)!!.down, .001f)
+        // The way out is its own: no motion in, a fade out.
+        val fade = Title(1, Words("Hi"), 0, 4 * SECOND, Entry.NONE, exit = Entry.FADE)
+        assertEquals(1f, fade.pose(0)!!.alpha, .001f)
+        assertTrue(fade.pose(3_900_000)!!.alpha < .5f)
+        // Typed words come letter by letter in their own time, and stay at the end.
+        val typed = Title(1, Words("Hello"), 0, 4 * SECOND, Entry.TYPE, inTime = 2 * SECOND)
+        assertEquals(.5f, typed.pose(SECOND)!!.part, .01f)
+        assertEquals(1f, typed.pose(3_999_000)!!.part, .01f)
+        for (e in Entry.values()) for (x in Entry.values()) for (at in 0 until 4 * SECOND step 50_000) {
+            val p = Title(1, Words("Hi"), 0, 4 * SECOND, e, exit = x, inTime = 700_000, outTime = 300_000).pose(at)!!
+            assertTrue("$e $x $at", p.alpha in 0f..1f && p.scale > 0 && p.part in 0f..1f)
+        }
+    }
+
+    @Test fun aCopiedTitleGoesToARowOfItsOwn() {
+        val f = Film(titles = listOf(Title(1, Words("A"), 0, 3 * SECOND), Title(2, Words("B"), 5 * SECOND, 6 * SECOND, lane = 2)))
+        val two = f.titleTwice(1)
+        val copy = two.titles.last()
+        assertEquals(3, copy.id); assertEquals(1, copy.lane); assertEquals(0L, copy.start); assertEquals(3 * SECOND, copy.end)
+        // A title over both rows gets a row below the lower one.
+        val wide = Film(titles = listOf(Title(1, Words("A"), 0, 6 * SECOND), Title(2, Words("B"), SECOND, 2 * SECOND, lane = 1))).titleTwice(1)
+        assertEquals(2, wide.titles.last().lane)
+        // Lower rows are drawn last, over the rows above them.
+        assertEquals(listOf(1, 3, 2), two.layered.map { it.id })
+    }
+
     @Test fun stylesChangeOnlyTheLook() {
         val w = Words("สวัสดี", x = .2f, y = .7f, size = .2f, turn = 15f)
         for (st in Words.STYLES) {

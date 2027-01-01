@@ -348,4 +348,9 @@
         <item quantity="one">Move %d item to the trash?</item>
         <item quantity="other">Move %d items to the trash?</item>
     </plurals>
+    <string name="copy_new_layer">The copy is on a row of its own. Hold a title on the timeline and drag it up or down to change its row.</string>
+    <string name="motion_in">Coming in</string>
+    <string name="motion_out">Going out</string>
+    <string name="motion_time">Time</string>
+    <string name="seconds_short">%1$.1f s</string>
 </resources>

@@ -344,4 +344,9 @@
     <plurals name="trash_title">
         <item quantity="other">将 %d 个项目移到回收站？</item>
     </plurals>
+    <string name="copy_new_layer">副本已放在新的一行。在时间轴上长按文字并上下拖动即可换行。</string>
+    <string name="motion_in">进入</string>
+    <string name="motion_out">退出</string>
+    <string name="motion_time">时长</string>
+    <string name="seconds_short">%1$.1f 秒</string>
 </resources>

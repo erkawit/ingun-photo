@@ -217,7 +217,7 @@ class VideoActivity : Screen() {
                 val r = RectF(0f, 0f, width.toFloat(), height.toFloat())
                 val short = min(r.width(), r.height())
                 k.clipRect(r)
-                for (t in shown.titles) {
+                for (t in shown.layered) {
                     val held = t.id == hand.chosen
                     val p = t.pose(line.time) ?: if (held) Pose(.4f, 1f, 0f, 0f) else continue
                     k.save()
@@ -237,7 +237,7 @@ class VideoActivity : Screen() {
                 return true
             }
         }
-        val hand: LabelHand = LabelHand(cover, { shown.titles.filter { it.pose(line.time) != null || it.id == line.chosen }.map { Label(it.id, it.text) } }) { l, done ->
+        val hand: LabelHand = LabelHand(cover, { shown.layered.filter { it.pose(line.time) != null || it.id == line.chosen }.map { Label(it.id, it.text) } }) { l, done ->
             val f = shown.title(l.id) { it.copy(text = l.words) }
             shown = f
             if (done) commit(f)
@@ -299,7 +299,8 @@ class VideoActivity : Screen() {
                 if (t.text.picture.isEmpty() && film.titles.count { it.text.picture.isEmpty() } > 1) add(R.drawable.ic_text, R.string.style_for_all) {
                     commit(film.copy(titles = film.titles.map { if (it.text.picture.isEmpty()) it.copy(text = it.text.styled(t.text).copy(alpha = t.text.alpha)) else it })); say(R.string.done)
                 }
-                add(R.drawable.ic_copy, R.string.duplicate) { val id = film.nextId; commit(film.copy(titles = film.titles + t.copy(id = id, text = t.text.copy(y = min(.95f, t.text.y + .1f))))); line.chosen = id; stage.follow(); menu() }
+                // The copy gets a row of its own on the timeline, a little lower in the picture.
+                add(R.drawable.ic_copy, R.string.duplicate) { val id = film.nextId; commit(film.titleTwice(t.id).title(id) { it.copy(text = it.text.copy(y = min(.95f, t.text.y + .1f))) }); line.chosen = id; stage.follow(); menu(); say(R.string.copy_new_layer) }
                 add(R.drawable.ic_delete, R.string.delete) { stage.hand.chosen = -1; commit(film.without(t.id)) }
                 titlePanel(t)
             }
@@ -389,9 +390,23 @@ class VideoActivity : Screen() {
         when (part) {
             "motion" -> {
                 val names = listOf(R.string.none, R.string.join_fade, R.string.motion_rise, R.string.motion_pop, R.string.join_spin, R.string.join_slide, R.string.motion_drop, R.string.join_zoom, R.string.motion_type)
-                panel.addView(strip(*Entry.values().mapIndexed { i, e -> chip(getString(names[i]), t.entry == e) { commit(film.title(t.id) { it.copy(entry = e) }); stage.hand.chosen = -1; line.time = t.start; player?.seekTo(t.start / 1000); player?.play() } }.toTypedArray()).apply { setPadding(0, dp(10), 0, dp(6)) })
+                fun tryOut(coming: Boolean) {
+                    val k = film.titles.find { it.id == t.id } ?: return
+                    stage.hand.chosen = -1
+                    line.time = if (coming) k.start else max(k.start, k.end - (if (k.outTime > 0) k.outTime else k.usual) - SECOND / 2)
+                    player?.seekTo(line.time / 1000); player?.play()
+                }
+                fun label(id: Int) = text(getString(id), 13f, color = getColor(R.color.faint)).apply { setPadding(dp(18), dp(8), dp(18), 0) }
+                // Coming in and going out, each with its kind and its seconds.
+                panel.addView(label(R.string.motion_in))
+                panel.addView(strip(*Entry.values().mapIndexed { i, e -> chip(getString(names[i]), t.entry == e) { commit(film.title(t.id) { it.copy(entry = e) }); tryOut(true) } }.toTypedArray()).apply { setPadding(0, dp(4), 0, 0) })
+                panel.addView(slider(getString(R.string.motion_time), 1, 30, ((if (t.inTime > 0) t.inTime else t.usual) / (SECOND / 10)).toInt().coerceIn(1, 30), 4, "", { commit(shown); tryOut(true) }, { getString(R.string.seconds_short, it / 10f) }) { v -> shown = film.title(t.id) { it.copy(inTime = v * SECOND / 10) } })
+                panel.addView(label(R.string.motion_out))
+                panel.addView(strip(*Entry.values().filter { it != Entry.TYPE || t.leaving == Entry.TYPE }.map { e -> chip(getString(names[e.ordinal]), t.leaving == e) { commit(film.title(t.id) { it.copy(exit = e) }); tryOut(false) } }.toTypedArray()).apply { setPadding(0, dp(4), 0, 0) })
+                panel.addView(slider(getString(R.string.motion_time), 1, 30, ((if (t.outTime > 0) t.outTime else t.usual) / (SECOND / 10)).toInt().coerceIn(1, 30), 4, "", { commit(shown); tryOut(false) }, { getString(R.string.seconds_short, it / 10f) }) { v -> shown = film.title(t.id) { it.copy(outTime = v * SECOND / 10) } })
             }
-            "style" -> panel.addView(wordsPanel(this, { title()?.text }, { w, done ->
+            // It reads what is shown, not what was last kept: a slider lets go with the value it shows.
+            "style" -> panel.addView(wordsPanel(this, { (shown.titles.find { it.id == t.id } ?: title())?.text }, { w, done ->
                 val f = film.title(t.id) { it.copy(text = w) }
                 if (done) { val keep = part; commit(f); part = keep } else { shown = f; stage.invalidate() }
             }, { write(t.id) }) { part = ""; menu() })
@@ -573,7 +588,7 @@ class VideoActivity : Screen() {
         fun fill() {
             for (l in listOf(sizes, qualities, kinds)) l.removeAllViews()
             if (film.quick) sizes.addView(chip(getString(R.string.quick_save), size == QUICK) { size = QUICK; fill() })
-            SIZES.forEach { n -> sizes.addView(chip(if (n == 2160) "4K" else "${n}p", size == n) { size = n; fill() }) }
+            SIZES.forEach { n -> sizes.addView(chip(when (n) { 2160 -> "4K"; 1440 -> "2K"; else -> "${n}p" }, size == n) { size = n; fill() }) }
             qualities.visibility = if (size == QUICK) View.GONE else View.VISIBLE
             kinds.visibility = qualities.visibility
             listOf(R.string.quality_low, R.string.quality_normal, R.string.quality_high).forEachIndexed { i, n -> qualities.addView(chip(getString(n), quality == i) { quality = i; fill() }) }

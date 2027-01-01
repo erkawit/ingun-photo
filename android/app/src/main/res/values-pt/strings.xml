@@ -350,4 +350,9 @@
         <item quantity="many">Mover %d itens para a lixeira?</item>
         <item quantity="other">Mover %d itens para a lixeira?</item>
     </plurals>
+    <string name="copy_new_layer">A cópia está em uma linha própria. Toque e segure um texto na linha do tempo e arraste para cima ou para baixo para mudar de linha.</string>
+    <string name="motion_in">Ao entrar</string>
+    <string name="motion_out">Ao sair</string>
+    <string name="motion_time">Duração</string>
+    <string name="seconds_short">%1$.1f s</string>
 </resources>

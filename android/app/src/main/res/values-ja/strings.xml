@@ -344,4 +344,9 @@
     <plurals name="trash_title">
         <item quantity="other">%d 件をゴミ箱に移動しますか？</item>
     </plurals>
+    <string name="copy_new_layer">コピーは新しい行に置かれました。タイムラインでテキストを長押しし、上下にドラッグすると行を変えられます。</string>
+    <string name="motion_in">入り</string>
+    <string name="motion_out">出</string>
+    <string name="motion_time">時間</string>
+    <string name="seconds_short">%1$.1f 秒</string>
 </resources>

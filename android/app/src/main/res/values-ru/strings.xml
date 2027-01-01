@@ -353,4 +353,9 @@
         <item quantity="many">Переместить %d элементов в корзину?</item>
         <item quantity="other">Переместить %d элемента в корзину?</item>
     </plurals>
+    <string name="copy_new_layer">Копия на отдельной строке. Удерживайте текст на шкале времени и перетащите вверх или вниз, чтобы сменить строку.</string>
+    <string name="motion_in">При появлении</string>
+    <string name="motion_out">При исчезновении</string>
+    <string name="motion_time">Время</string>
+    <string name="seconds_short">%1$.1f с</string>
 </resources>

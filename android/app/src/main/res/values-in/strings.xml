@@ -344,4 +344,9 @@
     <plurals name="trash_title">
         <item quantity="other">Pindahkan %d item ke sampah?</item>
     </plurals>
+    <string name="copy_new_layer">Salinan ada di baris baru. Tekan lama teks di linimasa lalu seret ke atas atau bawah untuk pindah baris.</string>
+    <string name="motion_in">Saat masuk</string>
+    <string name="motion_out">Saat keluar</string>
+    <string name="motion_time">Waktu</string>
+    <string name="seconds_short">%1$.1f dtk</string>
 </resources>
