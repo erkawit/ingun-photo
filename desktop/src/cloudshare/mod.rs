@@ -330,6 +330,12 @@ fn tick() {
 fn announce(to: Option<IpAddr>) {
     let Some(msg) = me() else { return };
     let msg = msg.to_string();
+    // Other apps on this computer hear it even where the network does not send messages to all back to their sender.
+    if to.is_none()
+        && let Ok(u) = UdpSocket::bind((Ipv4Addr::LOCALHOST, 0))
+    {
+        let _ = u.send_to(msg.as_bytes(), (Ipv4Addr::LOCALHOST, BEACON_PORT));
+    }
     for (a, broadcast) in local_addresses() {
         let Ok(u) = UdpSocket::bind((a, 0)) else { continue };
         let _ = u.set_broadcast(true);

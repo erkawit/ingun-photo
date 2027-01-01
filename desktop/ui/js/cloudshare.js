@@ -75,7 +75,7 @@ export function sendWith(items) {
         started = true
         const waiting = s.step === 'asking'
         return box.replaceChildren(h('h2', waiting ? t('csWaiting', s.to) : t('csSending', s.to)),
-          waiting ? [code(s.code), h('p.hint', t('csCode'))] : [h('progress', { max: s.total || 1, value: s.done }), h('p.hint', bytes(s.done), ' / ', bytes(s.total))],
+          ...(waiting ? [code(s.code), h('p.hint', t('csCode'))] : [h('progress', { max: s.total || 1, value: s.done }), h('p.hint', bytes(s.done), ' / ', bytes(s.total))]),
           h('div.row.end', h('button', { onclick: safely(() => api('cloudshare', { do: 'cancel' })) }, t('cancel'))))
       }
       const pick = id => safely(async () => { started = true; update(await api('cloudshare', { do: 'send', to: id, paths })) })
