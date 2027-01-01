@@ -349,4 +349,26 @@
     <string name="motion_out">退出</string>
     <string name="motion_time">时长</string>
     <string name="seconds_short">%1$.1f 秒</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">用 CloudShare 发送</string>
+    <string name="cs_help">直接把照片和视频发送给身边的设备，无需配对，也无需输入地址。请在同一网络中的两台设备上打开 IngUn Photos 或 IngUn Explorer 并启用 CloudShare。</string>
+    <string name="cs_use">使用 CloudShare</string>
+    <string name="cs_choose">选择要接收 %1$d 个项目的设备</string>
+    <string name="cs_looking">正在查找附近设备…</string>
+    <string name="cs_waiting">正在等待 %1$s 接受</string>
+    <string name="cs_sending">正在发送给 %1$s</string>
+    <string name="cs_code">两个屏幕上的数字应相同</string>
+    <string name="cs_declined">%1$s 未接受文件</string>
+    <string name="cs_unreachable">无法连接 %1$s。请让两台设备处于同一网络；如果防火墙询问，请允许 IngUn Photos。</string>
+    <string name="cs_send_failed">并非所有文件都已送达 %1$s</string>
+    <string name="cs_sent">已将 %1$d 个项目发送给 %2$s</string>
+    <string name="cs_offer">%1$s 想发送 %2$d 个项目给你</string>
+    <string name="cs_accept">接受</string>
+    <string name="cs_decline">拒绝</string>
+    <string name="cs_receiving">正在接收来自 %1$s 的文件</string>
+    <string name="cs_received">已收到来自 %2$s 的 %1$d 个项目，位于 %3$s</string>
+    <string name="cs_failed">来自 %1$s 的文件未全部送达</string>
+    <string name="cs_this">附近设备看到的本机名称为 %1$s</string>
+    <string name="cs_where">收到的照片和视频保存在 Pictures/CloudShare，其他文件保存在 Download/CloudShare。打开 IngUn Photos 时，其他设备才能找到这台手机。</string>
 </resources>

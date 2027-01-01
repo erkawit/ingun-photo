@@ -349,4 +349,26 @@
     <string name="motion_out">Saat keluar</string>
     <string name="motion_time">Waktu</string>
     <string name="seconds_short">%1$.1f dtk</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Kirim dengan CloudShare</string>
+    <string name="cs_help">Kirim foto dan video langsung ke perangkat di sekitar, tanpa memasangkan dan tanpa mengetik alamat. Buka IngUn Photos atau IngUn Explorer dengan CloudShare aktif di kedua perangkat, pada jaringan yang sama.</string>
+    <string name="cs_use">Gunakan CloudShare</string>
+    <string name="cs_choose">Pilih perangkat tujuan untuk %1$d item</string>
+    <string name="cs_looking">Mencari perangkat di sekitar…</string>
+    <string name="cs_waiting">Menunggu %1$s menerima</string>
+    <string name="cs_sending">Mengirim ke %1$s</string>
+    <string name="cs_code">Kedua layar harus menampilkan angka yang sama</string>
+    <string name="cs_declined">%1$s tidak menerima file</string>
+    <string name="cs_unreachable">Tidak dapat menjangkau %1$s. Pastikan kedua perangkat di jaringan yang sama, dan izinkan IngUn Photos jika firewall bertanya.</string>
+    <string name="cs_send_failed">Tidak semua file sampai ke %1$s</string>
+    <string name="cs_sent">%1$d item terkirim ke %2$s</string>
+    <string name="cs_offer">%1$s ingin mengirim %2$d item kepada Anda</string>
+    <string name="cs_accept">Terima</string>
+    <string name="cs_decline">Tolak</string>
+    <string name="cs_receiving">Menerima dari %1$s</string>
+    <string name="cs_received">%1$d item dari %2$s ada di %3$s</string>
+    <string name="cs_failed">File dari %1$s tidak tiba semuanya</string>
+    <string name="cs_this">Perangkat di sekitar melihat ponsel ini sebagai %1$s</string>
+    <string name="cs_where">Foto dan video yang diterima masuk ke Pictures/CloudShare, file lain ke Download/CloudShare. Ponsel ini dapat ditemukan selama IngUn Photos terbuka.</string>
 </resources>

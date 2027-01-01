@@ -349,4 +349,26 @@
     <string name="motion_out">出</string>
     <string name="motion_time">時間</string>
     <string name="seconds_short">%1$.1f 秒</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">CloudShare で送信</string>
+    <string name="cs_help">ペアリングやアドレス入力なしで、近くのデバイスに写真や動画を直接送れます。同じネットワーク上の両方のデバイスで IngUn Photos か IngUn Explorer を開き、CloudShare をオンにしてください。</string>
+    <string name="cs_use">CloudShare を使う</string>
+    <string name="cs_choose">%1$d 項目の送信先を選んでください</string>
+    <string name="cs_looking">近くのデバイスを探しています…</string>
+    <string name="cs_waiting">%1$s の承認を待っています</string>
+    <string name="cs_sending">%1$s に送信中</string>
+    <string name="cs_code">両方の画面に同じ数字が表示されます</string>
+    <string name="cs_declined">%1$s はファイルを受け取りませんでした</string>
+    <string name="cs_unreachable">%1$s に接続できませんでした。両方のデバイスを同じネットワークにつなぎ、ファイアウォールに聞かれたら IngUn Photos を許可してください。</string>
+    <string name="cs_send_failed">一部のファイルが %1$s に届きませんでした</string>
+    <string name="cs_sent">%1$d 項目を %2$s に送りました</string>
+    <string name="cs_offer">%1$s が %2$d 項目を送ろうとしています</string>
+    <string name="cs_accept">受け取る</string>
+    <string name="cs_decline">拒否</string>
+    <string name="cs_receiving">%1$s から受信中</string>
+    <string name="cs_received">%2$s から %1$d 項目を受け取りました（%3$s）</string>
+    <string name="cs_failed">%1$s からのファイルは一部届きませんでした</string>
+    <string name="cs_this">近くのデバイスにはこのスマートフォンが %1$s と表示されます</string>
+    <string name="cs_where">受け取った写真と動画は Pictures/CloudShare に、ほかのファイルは Download/CloudShare に入ります。IngUn Photos を開いている間、このスマートフォンが見つかります。</string>
 </resources>

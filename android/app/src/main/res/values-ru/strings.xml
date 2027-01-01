@@ -358,4 +358,26 @@
     <string name="motion_out">При исчезновении</string>
     <string name="motion_time">Время</string>
     <string name="seconds_short">%1$.1f с</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Отправить через CloudShare</string>
+    <string name="cs_help">Отправляйте фото и видео прямо на устройства поблизости, без сопряжения и ввода адреса. Откройте IngUn Photos или IngUn Explorer с включённым CloudShare на обоих устройствах в одной сети.</string>
+    <string name="cs_use">Использовать CloudShare</string>
+    <string name="cs_choose">Выберите устройство для отправки (%1$d)</string>
+    <string name="cs_looking">Поиск устройств поблизости…</string>
+    <string name="cs_waiting">Ожидание согласия: %1$s</string>
+    <string name="cs_sending">Отправка: %1$s</string>
+    <string name="cs_code">На обоих экранах должно быть одно и то же число</string>
+    <string name="cs_declined">%1$s: файлы не приняты</string>
+    <string name="cs_unreachable">Не удалось связаться с %1$s. Устройства должны быть в одной сети; разрешите IngUn Photos, если спросит брандмауэр.</string>
+    <string name="cs_send_failed">Не все файлы дошли до %1$s</string>
+    <string name="cs_sent">Отправлено на %2$s: %1$d</string>
+    <string name="cs_offer">%1$s хочет отправить вам файлы (%2$d)</string>
+    <string name="cs_accept">Принять</string>
+    <string name="cs_decline">Отклонить</string>
+    <string name="cs_receiving">Приём от %1$s</string>
+    <string name="cs_received">Получено от %2$s: %1$d. Папка: %3$s</string>
+    <string name="cs_failed">Файлы от %1$s получены не полностью</string>
+    <string name="cs_this">Устройства поблизости видят этот телефон как %1$s</string>
+    <string name="cs_where">Полученные фото и видео попадают в Pictures/CloudShare, другие файлы — в Download/CloudShare. Телефон виден, пока открыт IngUn Photos.</string>
 </resources>

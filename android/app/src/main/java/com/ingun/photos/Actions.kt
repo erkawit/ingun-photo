@@ -63,6 +63,7 @@ object Actions {
         s.item(if (on) R.drawable.ic_heart else R.drawable.ic_heart_on, a.getString(if (on) R.string.favorite_add else R.string.favorite_remove)) { Library.favorite(a, l, on, done) }
         if (photos.size == l.size && l.size in 2..9) s.item(R.drawable.ic_collage, a.getString(R.string.collage)) { a.startActivity(Intent(a, CollageActivity::class.java).putParcelableArrayListExtra("uris", ArrayList(l.map { it.uri }))); done() }
         if (l.size <= 100) s.item(R.drawable.ic_film, a.getString(R.string.make_film)) { a.startActivity(Intent(a, VideoActivity::class.java).putParcelableArrayListExtra("uris", ArrayList(l.sortedBy { it.taken }.map { it.uri }))); done() }
+        s.item(R.drawable.ic_cloudshare, a.getString(R.string.cs_send)) { Nearby.send(a, l) }
         s.item(R.drawable.ic_compress, a.getString(R.string.send_compress)) { Partners.compress(a, l) }
         if (l.size == 1) s.item(R.drawable.ic_shield, a.getString(R.string.send_antivirus)) { Partners.check(a, l[0]) }
         s.show()

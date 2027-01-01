@@ -221,6 +221,7 @@ class ViewerActivity : Screen() {
         s.item(R.drawable.ic_copy, getString(R.string.copy_to)) { Actions.copy(this, listOf(m)) {} }
         if (!m.video) s.item(R.drawable.ic_wallpaper, getString(R.string.use_as)) { Partners.wallpaper(this, m) }
         if (!m.video) s.item(R.drawable.ic_no_location, getString(R.string.share_private)) { sharePrivate(m) }
+        s.item(R.drawable.ic_cloudshare, getString(R.string.cs_send)) { Nearby.send(this, listOf(m)) }
         s.item(R.drawable.ic_open, getString(R.string.open_with)) { Partners.openWith(this, m) }
         s.item(R.drawable.ic_folder, getString(R.string.show_folder)) { Partners.folder(this, m) }
         s.item(R.drawable.ic_compress, getString(R.string.send_compress)) { Partners.compress(this, listOf(m)) }

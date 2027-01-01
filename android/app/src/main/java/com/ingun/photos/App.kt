@@ -14,6 +14,7 @@ class App : Application() {
         it = this
         Fonts.load(this)
         Export.channel(this)
+        Nearby.init(this)
     }
 
     override fun onTrimMemory(level: Int) { super.onTrimMemory(level); if (level >= TRIM_MEMORY_BACKGROUND) Thumbs.trim() }
