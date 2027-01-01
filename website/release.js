@@ -4,13 +4,13 @@
 window.RELEASE = {
   published: true,
   repo: "https://github.com/erkawit/ingun-photo",
-  version: "1.1.1",
-  sums: "https://github.com/erkawit/ingun-photo/releases/tag/v1.1.1",
+  version: "1.1.2",
+  sums: "https://github.com/erkawit/ingun-photo/releases/tag/v1.1.2",
   // url: the download, alt: a second kind of file, altName: what to call it, requires: the lowest system version
-  windows: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos-Setup-x64.exe", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos-Portable-x64.zip", altName: "Portable (.zip)", size: "10.9 MB", requires: "Windows 10 1809+, 64-bit" },
-  mac: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos-macOS-universal.dmg", alt: "", altName: "", size: "24.0 MB", requires: "macOS 12+, Apple / Intel" },
-  linux: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos-Linux-x64.deb", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos-Linux-x64.rpm", altName: "Fedora (.rpm)", size: "9.4 MB", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
-  android: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.1/IngUn-Photos.apk", alt: "", altName: "", size: "2.3 MB", requires: "Android 8.0+" },
+  windows: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos-Setup-x64.exe", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos-Portable-x64.zip", altName: "Portable (.zip)", size: "10.9 MB", requires: "Windows 10 1809+, 64-bit" },
+  mac: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos-macOS-universal.dmg", alt: "", altName: "", size: "24.0 MB", requires: "macOS 12+, Apple / Intel" },
+  linux: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos-Linux-x64.deb", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos-Linux-x64.rpm", altName: "Fedora (.rpm)", size: "9.4 MB", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
+  android: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.2/IngUn-Photos.apk", alt: "", altName: "", size: "2.3 MB", requires: "Android 8.0+" },
   // What the apps do. The table shows once there are rows.
   // [Thai, English, Windows, Mac, Linux, Android]: true, false or "untested" (built, not tried yet).
   features: [
