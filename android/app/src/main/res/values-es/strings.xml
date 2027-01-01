@@ -350,4 +350,9 @@
         <item quantity="many">¿Mover %d elementos a la papelera?</item>
         <item quantity="other">¿Mover %d elementos a la papelera?</item>
     </plurals>
+    <string name="copy_new_layer">La copia está en una fila propia. Mantén pulsado un texto en la línea de tiempo y arrástralo arriba o abajo para cambiar de fila.</string>
+    <string name="motion_in">Al entrar</string>
+    <string name="motion_out">Al salir</string>
+    <string name="motion_time">Duración</string>
+    <string name="seconds_short">%1$.1f s</string>
 </resources>

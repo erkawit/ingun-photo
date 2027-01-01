@@ -60,7 +60,7 @@ object Movie {
             effects.add(MatrixTransformation { t -> move(joins.at(t), w.toFloat() / h) })
             effects.add(RgbMatrix { t, _ -> dim(joins.at(t)) })
         }
-        if (titles) film.titles.chunked(8).forEach { some -> effects.add(OverlayEffect(some.map { Caption(it, w, h) })) }
+        if (titles) film.layered.chunked(8).forEach { some -> effects.add(OverlayEffect(some.map { Caption(it, w, h) })) }
         return Composition.Builder(all).setEffects(Effects(emptyList(), effects)).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL).build()
     }
 

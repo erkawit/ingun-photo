@@ -206,8 +206,8 @@ fun Context.strip(vararg views: View) = HorizontalScrollView(this).apply {
 }
 
 /** A slider with its name and value. [live] is called while it moves, [end] when it is let go. A tap on the name puts it back to [zero]. */
-fun Context.slider(label: String, from: Int, to: Int, value: Int, zero: Int = 0, unit: String = "", end: () -> Unit = {}, live: (Int) -> Unit): LinearLayout {
-    val number = text("$value$unit", 14f, color = getColor(R.color.faint)).apply { gravity = Gravity.END; minWidth = dp(48) }
+fun Context.slider(label: String, from: Int, to: Int, value: Int, zero: Int = 0, unit: String = "", end: () -> Unit = {}, say: (Int) -> String = { "$it$unit" }, live: (Int) -> Unit): LinearLayout {
+    val number = text(say(value), 14f, color = getColor(R.color.faint)).apply { gravity = Gravity.END; minWidth = dp(48) }
     val bar = SeekBar(this).apply {
         max = to - from
         progress = value - from
@@ -216,7 +216,7 @@ fun Context.slider(label: String, from: Int, to: Int, value: Int, zero: Int = 0,
         thumbTintList = progressTintList
         setPadding(dp(16), dp(10), dp(16), dp(10))
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(b: SeekBar, p: Int, user: Boolean) { number.text = "${p + from}$unit"; live(p + from); if (!user) end() }
+            override fun onProgressChanged(b: SeekBar, p: Int, user: Boolean) { number.text = say(p + from); live(p + from); if (!user) end() }
             override fun onStartTrackingTouch(b: SeekBar) = b.parent.requestDisallowInterceptTouchEvent(true)
             override fun onStopTrackingTouch(b: SeekBar) = end()
         })

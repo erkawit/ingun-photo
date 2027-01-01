@@ -59,8 +59,20 @@ data class Sound(
 /** How a title comes in and goes out. New kinds only ever go at the end. */
 enum class Entry { NONE, FADE, RISE, POP, SPIN, SLIDE, DROP, ZOOM, TYPE }
 
-/** Words or a sticker that show from [start] to [end]. */
-data class Title(val id: Int, val text: Words, val start: Long, val end: Long, val entry: Entry = Entry.FADE)
+/**
+ * Words or a sticker that show from [start] to [end]. They come in as [entry] and go out as [exit], or as they came when
+ * that is null; [inTime] and [outTime] are how long each takes, or 0 for the usual time. [lane] is the row on the
+ * timeline: a title in a lower row is drawn over those above it.
+ */
+data class Title(
+    val id: Int, val text: Words, val start: Long, val end: Long, val entry: Entry = Entry.FADE,
+    val exit: Entry? = null, val inTime: Long = 0, val outTime: Long = 0, val lane: Int = 0,
+) {
+    /** How it goes out. Typed words stay, as they always did. */
+    val leaving get() = exit ?: if (entry == Entry.TYPE) Entry.NONE else entry
+    /** The usual time to come in or go out. */
+    val usual get() = min(400_000L, (end - start) / 2)
+}
 
 /** Width to height; null follows the first clip. */
 enum class Shape(val ratio: Float?) { FIRST(null), WIDE(16 / 9f), TALL(9 / 16f), SQUARE(1f), PORTRAIT(4 / 5f), CLASSIC(4 / 3f), CINEMA(21 / 9f) }
@@ -98,6 +110,16 @@ data class Film(
     fun sound(id: Int, f: (Sound) -> Sound) = copy(sounds = sounds.map { if (it.id == id) f(it) else it })
     fun title(id: Int, f: (Title) -> Title) = copy(titles = titles.map { if (it.id == id) f(it) else it })
     fun without(id: Int) = Film(clips.filter { it.id != id }, sounds.filter { it.id != id }, titles.filter { it.id != id }, shape, muted)
+
+    /** The titles in the order they are drawn: row by row, so a lower row lies on top. */
+    val layered get() = titles.sortedBy { it.lane }
+
+    /** A copy of the title in a row of its own, below every title it overlaps. */
+    fun titleTwice(id: Int): Film {
+        val t = titles.find { it.id == id } ?: return this
+        val lane = titles.filter { it.start < t.end && it.end > t.start }.maxOf { it.lane } + 1
+        return copy(titles = titles + t.copy(id = nextId, lane = lane))
+    }
 
     fun twice(id: Int): Film {
         val i = clips.indexOfFirst { it.id == id }
@@ -193,6 +215,7 @@ class Pose(val alpha: Float, val scale: Float, val down: Float, val turn: Float,
 /** Null while the title is not there. */
 fun Title.pose(time: Long): Pose? {
     if (time < start || time >= end) return null
+    if (exit != null || inTime > 0 || outTime > 0) return posed(time)
     val span = min(400_000L, (end - start) / 2).toFloat()
     val a = if (entry == Entry.NONE) 1f else min(1f, (time - start) / span)
     val b = if (entry == Entry.NONE) 1f else min(1f, (end - time) / span)
@@ -211,5 +234,37 @@ fun Title.pose(time: Long): Pose? {
             val typing = min(SECOND.toFloat(), (end - start) * .6f).coerceAtLeast(1f)
             Pose(b, 1f, 0f, 0f, part = min(1f, (time - start) / typing))
         }
+    }
+}
+
+/** How a title comes in when [a] runs from 0 to 1, or goes out when it runs back from 1 to 0 ([coming] false). */
+private fun move(kind: Entry, a: Float, coming: Boolean): Pose {
+    val rest = (1 - a) * (1 - a) * (1 - a)
+    val way = if (coming) 1f else -1f
+    return when (kind) {
+        Entry.NONE -> Pose(1f, 1f, 0f, 0f)
+        Entry.FADE -> Pose(a, 1f, 0f, 0f)
+        Entry.RISE -> Pose(a, 1f, .12f * rest * way, 0f)
+        Entry.POP -> Pose(min(1f, a * 2), max(.05f, 1 - rest) * (1 + .15f * a * (1 - a) * 4), 0f, 0f)
+        Entry.SPIN -> Pose(a, max(.05f, 1 - rest), 0f, -180 * rest * way)
+        Entry.SLIDE -> Pose(min(a * 2, 1f), 1f, 0f, 0f, -.6f * rest * way)
+        Entry.DROP -> Pose(a, 1f, -.3f * rest * way, 0f)
+        Entry.ZOOM -> Pose(a, 1 + 2.5f * rest, 0f, 0f)
+        Entry.TYPE -> Pose(1f, 1f, 0f, 0f, part = a)
+    }
+}
+
+/** The pose of a title that has its own way out, or times of its own: each end moves on its own. */
+private fun Title.posed(time: Long): Pose {
+    val long = end - start
+    val typing = min(SECOND.toFloat(), long * .6f).toLong()
+    val a = (if (inTime > 0) inTime else if (entry == Entry.TYPE) typing else usual).coerceAtMost(long)
+    val b = (if (outTime > 0) outTime else if (leaving == Entry.TYPE) typing else usual).coerceAtMost(long)
+    val early = if (a > 0) (time - start).toFloat() / a else 1f
+    val late = if (b > 0) (end - time).toFloat() / b else 1f
+    return when {
+        early < 1 && early <= late -> move(entry, early.coerceAtLeast(0f), true)
+        late < 1 -> move(leaving, late.coerceAtLeast(0f), false)
+        else -> Pose(1f, 1f, 0f, 0f)
     }
 }

@@ -344,4 +344,9 @@
     <plurals name="trash_title">
         <item quantity="other">Chuyển %d mục vào thùng rác?</item>
     </plurals>
+    <string name="copy_new_layer">Bản sao nằm ở một hàng mới. Nhấn giữ chữ trên dòng thời gian rồi kéo lên xuống để đổi hàng.</string>
+    <string name="motion_in">Khi vào</string>
+    <string name="motion_out">Khi ra</string>
+    <string name="motion_time">Thời gian</string>
+    <string name="seconds_short">%1$.1f giây</string>
 </resources>

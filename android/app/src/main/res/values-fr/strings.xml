@@ -350,4 +350,9 @@
         <item quantity="many">Mettre %d éléments à la corbeille ?</item>
         <item quantity="other">Mettre %d éléments à la corbeille ?</item>
     </plurals>
+    <string name="copy_new_layer">La copie est sur sa propre ligne. Maintenez un texte sur la timeline et faites-le glisser vers le haut ou le bas pour changer de ligne.</string>
+    <string name="motion_in">À l’entrée</string>
+    <string name="motion_out">À la sortie</string>
+    <string name="motion_time">Durée</string>
+    <string name="seconds_short">%1$.1f s</string>
 </resources>

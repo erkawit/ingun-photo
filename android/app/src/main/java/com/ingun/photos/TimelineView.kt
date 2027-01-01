@@ -49,7 +49,14 @@ class TimelineView(private val a: Context) : View(a) {
     private fun x(t: Long) = width / 2f + (t - time) * scale / SECOND
     private fun t(px: Float) = (px / scale * SECOND).toLong()
 
-    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), head + clipH + 2 * (rowH + gap) + (max(1, soundRows().maxOfOrNull { it.value + 1 } ?: 1) - 1) * (rowH + gap / 2) + gap * 2)
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), head + clipH + 2 * (rowH + gap) + (lanes() - 1) * (rowH + gap / 2) + (max(1, soundRows().maxOfOrNull { it.value + 1 } ?: 1) - 1) * (rowH + gap / 2) + gap * 2)
+
+    /** The rows of titles: one for each layer, and an empty one below them while a title is carried. */
+    private fun lanes() = (film.titles.maxOfOrNull { it.lane } ?: 0) + 1 + if (slide && film.titles.any { it.id == chosen }) 1 else 0
+    private val laneH get() = rowH + gap / 2
+    private var laneCount = 1
+    /** The row at height [y], counted from the first row of titles. */
+    private fun laneAt(y: Float) = ((y - head - clipH - gap) / laneH).toInt().coerceIn(0, (from.titles.maxOfOrNull { it.lane } ?: 0) + 1)
 
     /** Sounds that overlap go below each other. */
     private fun soundRows(): Map<Int, Int> {
@@ -63,8 +70,8 @@ class TimelineView(private val a: Context) : View(a) {
     }
 
     private fun clipBox(i: Int): RectF { val s = film.startOf(i); return RectF(x(s) + 1, head.toFloat(), x(s + film.clips[i].length) - 1, (head + clipH).toFloat()) }
-    private fun titleBox(t: Title): RectF { val y = head + clipH + gap; return RectF(x(t.start), y.toFloat(), x(t.end), (y + rowH).toFloat()) }
-    private fun soundBox(s: Sound, row: Int): RectF { val y = head + clipH + 2 * gap + rowH + row * (rowH + gap / 2); return RectF(x(s.start), y.toFloat(), x(min(s.end, max(s.start, film.length))), (y + rowH).toFloat()) }
+    private fun titleBox(t: Title): RectF { val y = head + clipH + gap + t.lane * laneH; return RectF(x(t.start), y.toFloat(), x(t.end), (y + rowH).toFloat()) }
+    private fun soundBox(s: Sound, row: Int): RectF { val y = head + clipH + 2 * gap + rowH + (lanes() - 1) * laneH + row * (rowH + gap / 2); return RectF(x(s.start), y.toFloat(), x(min(s.end, max(s.start, film.length))), (y + rowH).toFloat()) }
 
     private fun boxOf(id: Int): RectF? {
         film.clips.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { return clipBox(it) }
@@ -73,7 +80,13 @@ class TimelineView(private val a: Context) : View(a) {
     }
 
     override fun onDraw(c: Canvas) {
+        // More or fewer rows of titles make the view taller or shorter.
+        if (lanes() != laneCount) { laneCount = lanes(); requestLayout() }
         ruler(c)
+        // A faint band for every row of titles, so that an empty one can be seen and dropped on.
+        fill.color = a.getColor(R.color.line)
+        for (l in 0 until lanes()) { val y = (head + clipH + gap + l * laneH).toFloat(); c.drawRoundRect(0f, y, width.toFloat(), y + rowH, dp(6).toFloat(), dp(6).toFloat(), fill.apply { alpha = 70 }) }
+        fill.alpha = 255
         film.clips.forEachIndexed { i, k -> if (carried != i) strip(c, k, clipBox(i)) }
         for (t in film.titles) bar(c, titleBox(t), a.getColor(R.color.title), t.text.text.replace('\n', ' ').ifEmpty { a.getString(R.string.picture) })
         val rows = soundRows()
@@ -206,7 +219,7 @@ class TimelineView(private val a: Context) : View(a) {
 
     private fun hit(x: Float, y: Float): Int {
         val m = dp(4)
-        film.titles.lastOrNull { titleBox(it).let { b -> y in b.top - m..b.bottom + m && x in b.left..b.right } }?.let { return it.id }
+        film.titles.lastOrNull { titleBox(it).let { b -> y in b.top - m / 2..b.bottom + m / 2 && x in b.left..b.right } }?.let { return it.id }
         val rows = soundRows()
         film.sounds.lastOrNull { soundBox(it, rows[it.id]!!).let { b -> y in b.top - m..b.bottom + m && x in b.left..b.right } }?.let { return it.id }
         return film.clips.filterIndexed { i, _ -> clipBox(i).contains(x, y) }.firstOrNull()?.id ?: 0
@@ -273,6 +286,12 @@ class TimelineView(private val a: Context) : View(a) {
         }
     }
 
+    /** Rows that are left empty close up, so that the rows stay 0, 1, 2 and so on. */
+    private fun packed(f: Film): Film {
+        val used = f.titles.map { it.lane }.distinct().sorted()
+        return if (used.withIndex().all { (i, l) -> i == l }) f else f.copy(titles = f.titles.map { it.copy(lane = used.indexOf(it.lane)) })
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         pinch.onTouchEvent(e)
@@ -287,7 +306,8 @@ class TimelineView(private val a: Context) : View(a) {
             }
             slide -> {
                 val by = t(e.x - x0)
-                val f = from.title(chosen) { k -> val l = k.end - k.start; val s = (k.start + by).coerceIn(0, max(0, from.length - l)); k.copy(start = s, end = s + l) }
+                // A title also goes up or down to another row, or to a new one below the rest.
+                val f = from.title(chosen) { k -> val l = k.end - k.start; val s = (k.start + by).coerceIn(0, max(0, from.length - l)); k.copy(start = s, end = s + l, lane = laneAt(e.y)) }.let(::packed)
                     .sound(chosen) { s -> s.copy(start = (s.start + by).coerceIn(0, max(0, from.length - SECOND / 5))) }
                 film = f; onChange(f, up)
                 if (up) slide = false

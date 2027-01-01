@@ -344,4 +344,9 @@
     <plurals name="trash_title">
         <item quantity="other">ย้าย %d รายการไปถังขยะหรือไม่</item>
     </plurals>
+    <string name="copy_new_layer">สำเนาอยู่แถวใหม่แล้ว กดค้างที่ข้อความบนไทม์ไลน์แล้วลากขึ้นลงเพื่อย้ายแถว</string>
+    <string name="motion_in">ตอนเข้า</string>
+    <string name="motion_out">ตอนออก</string>
+    <string name="motion_time">เวลา</string>
+    <string name="seconds_short">%1$.1f วินาที</string>
 </resources>

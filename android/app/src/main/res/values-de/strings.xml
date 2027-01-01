@@ -347,4 +347,9 @@
         <item quantity="one">%d Element in den Papierkorb verschieben?</item>
         <item quantity="other">%d Elemente in den Papierkorb verschieben?</item>
     </plurals>
+    <string name="copy_new_layer">Die Kopie liegt in einer eigenen Zeile. Halten Sie einen Text auf der Zeitleiste gedrückt und ziehen Sie ihn nach oben oder unten, um die Zeile zu wechseln.</string>
+    <string name="motion_in">Beim Erscheinen</string>
+    <string name="motion_out">Beim Verschwinden</string>
+    <string name="motion_time">Dauer</string>
+    <string name="seconds_short">%1$.1f s</string>
 </resources>
