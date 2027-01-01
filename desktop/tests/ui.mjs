@@ -146,7 +146,13 @@ const parts = {
     await slide(p, 'Size', .3)
     await until('the slider makes the words larger', async () => Math.abs((await words()).layer.size - .3) < .001)
     // Trying a motion plays it for a moment, and the handles only show while nothing plays, so each try waits for them.
-    const handlesShow = () => until('the handles show on the words', () => p.evaluate(async () => { (await import('./js/film.js')).openFilm.now.seek(1.4); const b = document.querySelector('.filming .handles'); return b && !b.hidden && b.getBoundingClientRect().width > 0 }), 30)
+    // It goes to a moment inside the words, wherever they start, and chooses them, as the handles show only then.
+    const handlesShow = () => until('the handles show on the words', () => p.evaluate(async () => {
+      const f = (await import('./js/film.js')).openFilm.now, l = f.film.texts.find(l => l.layer.text === 'ทริป')
+      if (f.chosen !== l.id) f.choose(l.id)
+      f.seek(l.at + Math.min(1.4, l.long / 2))
+      const b = document.querySelector('.filming .handles'); return b && !b.hidden && b.getBoundingClientRect().width > 0
+    }), 30)
     let handle
     for (let i = 0; i < 5 && (await words()).layer.size <= .33; i++) {
       await handlesShow(); await p.waitForTimeout(300)
