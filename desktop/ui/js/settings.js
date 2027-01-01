@@ -2,6 +2,7 @@ import { api, button, bytes, choice, h, icon, languages, nameOf, safely, saveSet
 import { addFolder, applyLook, drop, push, redraw, setFolders } from './app.js'
 import { lookForUpdate } from './update.js'
 import { lib } from './items.js'
+import { cs, setCloudShare } from './cloudshare.js'
 
 export const companions = [['explorer', 'IngUn Explorer', 'folder-open'], ['compress', 'IngUn Compress', 'file-archive'], ['antivirus', 'IngUn Antivirus', 'shield-check'], ['media', 'IngUn Media', 'circle-play']]
 
@@ -22,6 +23,7 @@ export function settingsPage() {
         h('div', button('folder-plus', t('addFolder'), safely(async () => { await addFolder(); draw() })))),
       h('p.hint', t('foldersHint')),
       h('h2', t('defaultApp')), h('div.card', h('div.field', h('span', t('defaultText')), button('badge-check', t('makeDefault'), safely(async () => toast(await api('default') ? t('defaultDone') : t('defaultChoose'), null, null, 9000)), { cls: 'main' }))),
+      h('h2', t('cloudShare')), h('div.card', toggle(t('csTurnOn'), cs.on, async v => { await setCloudShare(v); draw() }, cs.on && cs.name ? t('csThis', cs.name) : t('csHelp')), h('p.hint', t('csWhere'))),
       h('h2', t('companions')), h('div.card', ...companions.map(([id, name, ic]) => h('div.field', h('span.row', icon(ic), name), state.start.companions.includes(id) ? h('small', t('connected')) : button('external-link', t('get'), () => api('open', { address: `https://github.com/erkawit/ingun-${id}/releases/latest` }))))),
       h('h2', t('saving')), h('div.card',
         toggle(t('keepInfo'), s.keepInfo !== false, v => set({ keepInfo: v }), t('keepInfoHint')), toggle(t('keepPlace'), !!s.keepPlace, v => set({ keepPlace: v }), t('keepPlaceHint')),

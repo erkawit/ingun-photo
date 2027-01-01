@@ -170,7 +170,7 @@ export class Library {
     const items = this.picked, act = actions(items, () => { this.chosen.clear(); this.mark() })
     const show = (id, cls) => { const a = act[id]; return a && !a.off && button(a.ic, a.text, a.run, { cls, only: !['edit', 'film'].includes(id) }) }
     this.bar.replaceChildren(h('span.count', t('chosen', number(n)), ' · ', bytes(items.reduce((s, i) => s + i.size, 0))),
-      ...['edit', 'film', 'favourite', 'album', 'turn', 'batch', 'collage', 'compress', 'delete'].map(id => show(id)).filter(Boolean),
+      ...['edit', 'film', 'favourite', 'album', 'turn', 'batch', 'collage', 'cloudshare', 'compress', 'delete'].map(id => show(id)).filter(Boolean),
       button('ellipsis', t('more'), e => menu(e.currentTarget, Object.values(act).filter(a => !a.off)), { only: true }), h('span.grow'), button('x', t('unchoose'), () => { this.chosen.clear(); this.mark() }, { only: true, key: 'Escape' }))
   }
   menu(e) {
@@ -242,6 +242,7 @@ export function actions(items, done = () => {}, place) {
       if (!name || name === nameOf(one.path)) return
       try { await api('rename', { path: one.path, name }); const { reload } = await import('./items.js'); done(); await reload() } catch (e) { toast(t({ name: 'badName', exists: 'nameTaken' }[e.message] || 'failed', e.message)) }
     }) },
+    cloudshare: { ic: 'send', text: t('csSend'), run: () => import('./cloudshare.js').then(m => m.sendWith(items)) },
     copyTo: { ic: 'folder-input', text: t('copyTo'), run: safely(async () => { const to = await api('choose', { kind: 'folder', title: t('copyTo') }); if (to) { await api('bring', { paths, to }); toast(t('copiedTo', number(paths.length), nameOf(to))); api('scan') } }) },
     moveTo: { ic: 'folder-symlink', text: t('moveTo'), run: safely(async () => { const to = await api('choose', { kind: 'folder', title: t('moveTo') }); if (to) { await api('bring', { paths, to, take: true }); done(); toast(t('movedTo', number(paths.length), nameOf(to))); api('scan') } }) },
     reveal: { ic: 'folder-open', text: has('explorer') ? t('inExplorer') : t('reveal'), off: !one, run: safely(() => api('reveal', { path: one.path })) },

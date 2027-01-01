@@ -12,6 +12,7 @@ A library, a photo editor and a video editor in one light app. Everything happen
 - `src/` is the program, in Rust. It opens one window with the web engine of the system (wry), and serves the page and the files to it from 127.0.0.1 under a secret address.
 - `ui/` is the page, in plain JavaScript modules without a build step. It becomes part of the program. `gl.js` draws photos and films with the graphics card, and the same code makes the preview and the exported file.
 - `engine/build.sh` builds the small ffmpeg that comes with the app. It is a separate program under the GPL.
+- `src/cloudshare/` is CloudShare: it sends photos and videos to devices nearby and takes in theirs, over an encrypted link to the certificate each device announces. It speaks the same language as CloudShare in IngUn Explorer, over a network both devices are on. `cargo test --features testing interop -- --ignored` tries it against a running IngUn Explorer.
 - Edits do not touch the original: it is kept in the app's own folder together with the steps, and can be brought back.
 
 ## Working on it

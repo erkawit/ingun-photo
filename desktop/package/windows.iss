@@ -103,8 +103,13 @@ Root: HKA; Subkey: "Software\IngUn\Photos\Capabilities\FileAssociations"; ValueT
 Root: HKA; Subkey: "Software\Classes\.ingunfilm"; ValueType: string; ValueData: "IngUnPhotos.Film"; Flags: uninsdeletekey
 
 [Run]
+; Lets devices nearby reach CloudShare. Without administrator rights Windows asks the person instead, when CloudShare starts.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{#App}"" dir=in action=allow program=""{app}\{#Exe}"" enable=yes"; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#App}}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\{#Exe}"; Flags: nowait; Check: IsUpdate
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""{#App}"" program=""{app}\{#Exe}"""; Flags: runhidden; RunOnceId: "Firewall"; Check: IsAdminInstallMode
 
 [UninstallDelete]
 ; Settings, albums and the originals of edited pictures stay. Only what can be made again goes.
