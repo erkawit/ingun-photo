@@ -121,6 +121,16 @@ data class Film(
         return copy(titles = titles + t.copy(id = nextId, lane = lane))
     }
 
+    /**
+     * The title moved to [start] and to row [lane]. Rows stay where they are, also an empty one above, so that a title can
+     * go down a row even when it is the only one; it goes at most one row below the lowest, and there are never more
+     * rows than titles.
+     */
+    fun titleTo(id: Int, start: Long, lane: Int): Film {
+        val deepest = min((titles.maxOfOrNull { it.lane } ?: 0) + 1, titles.size)
+        return title(id) { k -> val l = k.end - k.start; val s = start.coerceIn(0, max(0, length - l)); k.copy(start = s, end = s + l, lane = lane.coerceIn(0, deepest)) }
+    }
+
     fun twice(id: Int): Film {
         val i = clips.indexOfFirst { it.id == id }
         return if (i < 0) this else copy(clips = clips.take(i + 1) + clips[i].copy(id = nextId) + clips.drop(i + 1))

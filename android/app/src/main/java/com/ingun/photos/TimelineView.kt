@@ -19,6 +19,7 @@ import android.view.View
 import android.widget.OverScroller
 import java.util.concurrent.Executors
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
@@ -52,11 +53,15 @@ class TimelineView(private val a: Context) : View(a) {
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), head + clipH + 2 * (rowH + gap) + (lanes() - 1) * (rowH + gap / 2) + (max(1, soundRows().maxOfOrNull { it.value + 1 } ?: 1) - 1) * (rowH + gap / 2) + gap * 2)
 
     /** The rows of titles: one for each layer, and an empty one below them while a title is carried. */
-    private fun lanes() = (film.titles.maxOfOrNull { it.lane } ?: 0) + 1 + if (slide && film.titles.any { it.id == chosen }) 1 else 0
+    private fun lanes(): Int {
+        val used = film.titles.maxOfOrNull { it.lane } ?: 0
+        val room = if (slide && from.titles.any { it.id == chosen }) min((from.titles.maxOfOrNull { it.lane } ?: 0) + 1, from.titles.size) else 0
+        return max(used, room) + 1
+    }
     private val laneH get() = rowH + gap / 2
     private var laneCount = 1
     /** The row at height [y], counted from the first row of titles. */
-    private fun laneAt(y: Float) = ((y - head - clipH - gap) / laneH).toInt().coerceIn(0, (from.titles.maxOfOrNull { it.lane } ?: 0) + 1)
+    private fun laneAt(y: Float) = floor((y - head - clipH - gap) / laneH).toInt().coerceAtLeast(0)
 
     /** Sounds that overlap go below each other. */
     private fun soundRows(): Map<Int, Int> {
@@ -286,12 +291,6 @@ class TimelineView(private val a: Context) : View(a) {
         }
     }
 
-    /** Rows that are left empty close up, so that the rows stay 0, 1, 2 and so on. */
-    private fun packed(f: Film): Film {
-        val used = f.titles.map { it.lane }.distinct().sorted()
-        return if (used.withIndex().all { (i, l) -> i == l }) f else f.copy(titles = f.titles.map { it.copy(lane = used.indexOf(it.lane)) })
-    }
-
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(e: MotionEvent): Boolean {
         pinch.onTouchEvent(e)
@@ -307,7 +306,8 @@ class TimelineView(private val a: Context) : View(a) {
             slide -> {
                 val by = t(e.x - x0)
                 // A title also goes up or down to another row, or to a new one below the rest.
-                val f = from.title(chosen) { k -> val l = k.end - k.start; val s = (k.start + by).coerceIn(0, max(0, from.length - l)); k.copy(start = s, end = s + l, lane = laneAt(e.y)) }.let(::packed)
+                val f = (from.titles.find { it.id == chosen }?.let { from.titleTo(chosen, it.start + by, laneAt(e.y)) } ?: from)
+                    .also { n -> if (n.titles.find { it.id == chosen }?.lane != film.titles.find { it.id == chosen }?.lane) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
                     .sound(chosen) { s -> s.copy(start = (s.start + by).coerceIn(0, max(0, from.length - SECOND / 5))) }
                 film = f; onChange(f, up)
                 if (up) slide = false
