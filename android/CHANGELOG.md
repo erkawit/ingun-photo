@@ -1,3 +1,10 @@
+# IngUn Photos 1.1.2
+
+- **Text size:** letting go of the size slider, or of letter spacing, outline or opacity, keeps the value it shows instead of jumping back.
+- **Layers:** titles lie in rows on the timeline. Hold a title and drag it up or down to another row, or to a new one below the others. A copy goes to a row of its own, and a title in a lower row is drawn over those above it.
+- **Coming in and going out:** under Motion, a title comes in one way and goes out another, each taking 0.1 to 3 seconds.
+- **Saving videos:** the 1440p size is now called 2K.
+
 # IngUn Photos 1.1.1
 
 Nothing changes on Android: the version number follows the fix for the Windows app.

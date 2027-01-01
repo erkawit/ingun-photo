@@ -60,7 +60,17 @@ const parts = {
     await p.click('.side button:has-text("Videos")')
     await until('both videos are shown', async () => await p.locator('.tile').count() === 2)
     await p.click('.side button:has-text("All")')
-    await tile(p, 'Card.jpg').click(); await p.waitForSelector('.viewer'); await p.keyboard.press('F2')
+    await until('all files are shown again', async () => await p.locator('.tile').count() === 8)
+    // A tile can move while pictures come in, so the click may open another file: rename only once the box names Card.jpg.
+    await until('the rename box is for Card.jpg', async () => {
+      if (await p.locator('.viewer').count()) { await p.keyboard.press('Escape'); await p.waitForSelector('.viewer', { state: 'detached' }) }
+      await tile(p, 'Card.jpg').click(); await p.waitForSelector('.viewer'); await p.keyboard.press('F2')
+      const box = p.locator('.dialog input')
+      await box.waitFor({ timeout: 5000 }).catch(() => 0)
+      if (await box.count() && await box.inputValue() === 'Card.jpg') return true
+      if (await box.count()) await p.keyboard.press('Escape')
+      return false
+    }, 60)
     await p.fill('.dialog input', 'Renamed.jpg'); await p.keyboard.press('Enter')
     await until('the file has its new name', () => existsSync(join(folder, 'Renamed.jpg')) && !existsSync(join(folder, 'Card.jpg')))
   },
