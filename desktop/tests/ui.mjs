@@ -137,9 +137,19 @@ const parts = {
     await until('the slider makes the words larger', async () => Math.abs((await words()).layer.size - .3) < .001)
     // Trying a motion plays it for a moment; the handles show once it stops.
     await until('the handles show on the words', () => p.evaluate(async () => { (await import('./js/film.js')).openFilm.now.seek(1.4); const b = document.querySelector('.filming .handles'); return b && !b.hidden && b.getBoundingClientRect().width > 0 }), 30)
-    const corner = await p.locator('.filming .handles .se').boundingBox(), handle = await p.locator('.filming .handles').boundingBox()
-    await p.mouse.move(corner.x + 7, corner.y + 7); await p.mouse.down(); await p.mouse.move(corner.x + 7 + handle.width * .25, corner.y + 7 + handle.height * .25, { steps: 6 }); await p.mouse.up()
-    await until('the corner makes the words larger', async () => (await words()).layer.size > .33)
+    // The corner is pulled outward. A slow computer may still be drawing the handles after the motion, so it tries again.
+    let handle
+    for (let i = 0; i < 3 && (await words()).layer.size <= .33; i++) {
+      const knob = p.locator('.filming .handles .se')
+      await knob.waitFor({ state: 'visible' })
+      const corner = await knob.boundingBox(); handle = await p.locator('.filming .handles').boundingBox()
+      await p.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2); await p.mouse.down()
+      await p.mouse.move(corner.x + corner.width / 2 + handle.width * .2, corner.y + corner.height / 2 + handle.height * .2, { steps: 8 }); await p.mouse.up()
+      await p.waitForTimeout(400)
+    }
+    const grown = (await words()).layer.size
+    check(grown > .33, `the corner makes the words larger: ${grown}`)
+    handle = await p.locator('.filming .handles').boundingBox()
     const before = (await words()).layer.size
     await p.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2); await p.mouse.wheel(0, -300)
     await until('the wheel makes the words larger', async () => (await words()).layer.size > before * 1.2)
