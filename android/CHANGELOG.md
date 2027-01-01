@@ -1,3 +1,7 @@
+# IngUn Photos 1.1.1
+
+Nothing changes on Android: the version number follows the fix for the Windows app.
+
 # IngUn Photos 1.1.0
 
 - **Deleting:** the app asks every time before anything goes to the trash or is deleted forever, also when Android itself no longer asks.
