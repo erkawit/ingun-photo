@@ -136,8 +136,8 @@ const parts = {
     await slide(p, 'Size', .3)
     await until('the slider makes the words larger', async () => Math.abs((await words()).layer.size - .3) < .001)
     // Trying a motion plays it for a moment; the handles show once it stops.
-    await p.waitForTimeout(2500); await p.evaluate(async () => (await import('./js/film.js')).openFilm.now.seek(1.4)); await p.waitForSelector('.handles:not([hidden])')
-    const corner = await p.locator('.handles .se').boundingBox(), handle = await p.locator('.handles').boundingBox()
+    await until('the handles show on the words', () => p.evaluate(async () => { (await import('./js/film.js')).openFilm.now.seek(1.4); const b = document.querySelector('.filming .handles'); return b && !b.hidden && b.getBoundingClientRect().width > 0 }), 30)
+    const corner = await p.locator('.filming .handles .se').boundingBox(), handle = await p.locator('.filming .handles').boundingBox()
     await p.mouse.move(corner.x + 7, corner.y + 7); await p.mouse.down(); await p.mouse.move(corner.x + 7 + handle.width * .25, corner.y + 7 + handle.height * .25, { steps: 6 }); await p.mouse.up()
     await until('the corner makes the words larger', async () => (await words()).layer.size > .33)
     const before = (await words()).layer.size
