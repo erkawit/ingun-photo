@@ -1,0 +1,5 @@
+# The Windows app carries Microsoft's C runtime inside it, so it starts on computers without the
+# "Visual C++ Redistributable" (otherwise Windows says VCRUNTIME140_1.dll was not found).
+# It sits at the top of the repository because the release is built from here with --manifest-path.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

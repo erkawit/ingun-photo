@@ -1,7 +1,7 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "notes": {
-  "th": ["แอปบนคอมพิวเตอร์ไม่มีอะไรเปลี่ยน เลขเวอร์ชันขึ้นพร้อมแอป Android 1.1.0"],
-  "en": ["Nothing changes on computers: the version number follows the Android app's 1.1.0"]
+  "th": ["แอปบน Windows เปิดได้แล้วบนเครื่องที่ไม่มี Visual C++ Redistributable ไม่ขึ้นว่าไม่พบ VCRUNTIME140_1.dll อีก"],
+  "en": ["The Windows app now starts on computers without the Visual C++ Redistributable, instead of saying VCRUNTIME140_1.dll was not found"]
  }
 }

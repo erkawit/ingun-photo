@@ -2,10 +2,10 @@ name: Desktop
 
 on:
   pull_request:
-    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", ".cargo/**", ".github/workflows/desktop.yml"]
   push:
     branches: [main]
-    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+    paths: ["desktop/**", ".cargo/**", ".github/workflows/desktop.yml"]
   release:
     types: [published]
   workflow_dispatch:
@@ -80,6 +80,13 @@ jobs:
           New-Item -ItemType Directory -Force dist, desktop/stage, $stage | Out-Null
           Copy-Item desktop/target/release/ingun-photos.exe desktop/stage/IngUnPhotos.exe
           Copy-Item desktop/engine/out/ffmpeg.exe desktop/stage/
+          # Computers without the Visual C++ Redistributable have none of these, so no program may need them.
+          foreach ($exe in Get-ChildItem desktop/stage/*.exe) {
+            $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($exe.FullName)).ToLowerInvariant()
+            foreach ($dll in "vcruntime140", "msvcp140") {
+              if ($text.Contains($dll)) { Write-Error "$($exe.Name) needs $dll.dll, which many computers do not have"; exit 1 }
+            }
+          }
           Copy-Item desktop/stage/*.exe, desktop/ui/licenses.txt $stage
           Compress-Archive $stage dist/IngUn-Photos-Portable-x64.zip
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
