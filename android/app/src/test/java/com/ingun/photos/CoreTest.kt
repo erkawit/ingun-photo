@@ -275,6 +275,20 @@ class CoreTest {
         assertEquals(listOf(1, 3, 2), two.layered.map { it.id })
     }
 
+    @Test fun aTitleGoesDownARowEvenWhenItIsAlone() {
+        val one = Film(titles = listOf(Title(1, Words("A"), SECOND, 2 * SECOND)))
+        val down = one.titleTo(1, SECOND, 1)
+        assertEquals(1, down.titles[0].lane)
+        assertEquals(1, down.titleTo(1, SECOND, 5).titles[0].lane)
+        assertEquals(0, down.titleTo(1, SECOND, 0).titles[0].lane)
+        assertEquals(0, one.titleTo(1, SECOND, -2).titles[0].lane)
+        // Two titles make at most three rows, one of them empty; time stays inside the film.
+        val two = Film(titles = listOf(Title(1, Words("A"), 0, SECOND), Title(2, Words("B"), 0, SECOND, lane = 1)))
+        assertEquals(2, two.titleTo(2, 0, 9).titles[1].lane)
+        assertEquals(0L, two.titleTo(1, -5 * SECOND, 0).titles[0].start)
+        assertEquals(SECOND, two.titleTo(1, -5 * SECOND, 0).titles[0].end)
+    }
+
     @Test fun stylesChangeOnlyTheLook() {
         val w = Words("สวัสดี", x = .2f, y = .7f, size = .2f, turn = 15f)
         for (st in Words.STYLES) {
