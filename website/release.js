@@ -4,13 +4,13 @@
 window.RELEASE = {
   published: true,
   repo: "https://github.com/erkawit/ingun-photo",
-  version: "1.1.3",
-  sums: "https://github.com/erkawit/ingun-photo/releases/tag/v1.1.3",
+  version: "1.2.0",
+  sums: "https://github.com/erkawit/ingun-photo/releases/tag/v1.2.0",
   // url: the download, alt: a second kind of file, altName: what to call it, requires: the lowest system version
-  windows: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos-Setup-x64.exe", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos-Portable-x64.zip", altName: "Portable (.zip)", size: "10.9 MB", requires: "Windows 10 1809+, 64-bit" },
-  mac: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos-macOS-universal.dmg", alt: "", altName: "", size: "24.0 MB", requires: "macOS 12+, Apple / Intel" },
-  linux: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos-Linux-x64.deb", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos-Linux-x64.rpm", altName: "Fedora (.rpm)", size: "9.4 MB", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
-  android: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.1.3/IngUn-Photos.apk", alt: "", altName: "", size: "2.3 MB", requires: "Android 8.0+" },
+  windows: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos-Setup-x64.exe", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos-Portable-x64.zip", altName: "Portable (.zip)", size: "11.5 MB", requires: "Windows 10 1809+, 64-bit" },
+  mac: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos-macOS-universal.dmg", alt: "", altName: "", size: "25.5 MB", requires: "macOS 12+, Apple / Intel" },
+  linux: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos-Linux-x64.deb", alt: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos-Linux-x64.rpm", altName: "Fedora (.rpm)", size: "10.0 MB", requires: "Ubuntu 22.04+, Debian 12+, Fedora 38+" },
+  android: { url: "https://github.com/erkawit/ingun-photo/releases/download/v1.2.0/IngUn-Photos.apk", alt: "", altName: "", size: "2.4 MB", requires: "Android 8.0+" },
   // What the apps do. The table shows once there are rows.
   // [Thai, English, Windows, Mac, Linux, Android]: true, false or "untested" (built, not tried yet).
   features: [
@@ -25,6 +25,7 @@ window.RELEASE = {
     ["ใส่เพลงในวิดีโอ", "Music in a video", true, true, true, "untested"],
     ["อัดเสียงพูดในแอพ", "Record a voice in the app", false, false, false, "untested"],
     ["กรีนสกรีน ซับไตเติล และจุดคีย์เฟรม", "Green screen, subtitles and key points", true, true, true, false],
+    ["CloudShare: ส่งรูปและวิดีโอให้เครื่องใกล้ตัว", "CloudShare: send photos and videos to devices nearby", true, true, true, "untested"],
     ["ส่งไฟล์ให้แอพ IngUn ตัวอื่น", "Hand files to other IngUn apps", "untested", "untested", "untested", "untested"]
   ]
 };
