@@ -1,3 +1,9 @@
+# IngUn Photos 1.2.0
+
+- **CloudShare:** send photos and videos straight to phones and computers nearby, from More in the gallery or the viewer. No pairing and no address to type, and it works with IngUn Explorer too. Both devices need to be on the same Wi-Fi.
+  - The other side sees who is sending, and both screens show the same four digits. Nothing arrives before it accepts.
+  - Photos and videos that arrive go to Pictures/CloudShare, other files to Download/CloudShare. Switch CloudShare on in the settings; others find the phone while IngUn Photos is open.
+
 # IngUn Photos 1.1.3
 
 - **Layers:** a title dragged down to another row stays there, also when it is the only title in its row. An empty row above stays, so other titles can be dropped in it, and the phone ticks each time a title changes row.
