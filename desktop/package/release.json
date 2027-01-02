@@ -1,7 +1,7 @@
 {
- "version": "1.1.3",
+ "version": "1.2.0",
  "notes": {
-  "th": ["แอปบนคอมพิวเตอร์ไม่มีอะไรเปลี่ยน เลขเวอร์ชันขึ้นตามการแก้การลากข้อความบน Android"],
-  "en": ["Nothing changes on computers: the version number follows a fix to dragging titles on Android"]
+  "th": ["CloudShare: ส่งรูปภาพและวิดีโอให้คอมพิวเตอร์และมือถือที่อยู่ใกล้ได้ทันที ไม่ต้องจับคู่ ใช้ร่วมกับ IngUn Explorer ได้ ทั้งสองเครื่องต้องอยู่ในเครือข่ายเดียวกัน", "ผู้รับเห็นชื่อผู้ส่งและเลข 4 หลักเดียวกันกับผู้ส่ง แล้วเลือกรับหรือไม่รับเอง ไฟล์เข้ารหัสตลอดทาง"],
+  "en": ["CloudShare: send photos and videos straight to computers and phones nearby, with no pairing. It works with IngUn Explorer too. Both devices need to be on the same network.", "The receiver sees who is sending and the same four digits as the sender, and decides. Files travel encrypted."]
  }
 }
