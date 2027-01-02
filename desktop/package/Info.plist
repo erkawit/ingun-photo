@@ -80,6 +80,7 @@
   <key>NSDocumentsFolderUsageDescription</key><string>IngUn Photos shows the pictures and videos in this folder. ใช้แสดงรูปภาพและวิดีโอในโฟลเดอร์นี้</string>
   <key>NSDownloadsFolderUsageDescription</key><string>IngUn Photos shows the pictures and videos in this folder. ใช้แสดงรูปภาพและวิดีโอในโฟลเดอร์นี้</string>
   <key>NSRemovableVolumesUsageDescription</key><string>IngUn Photos shows the pictures and videos on this drive. ใช้แสดงรูปภาพและวิดีโอในไดรฟ์นี้</string>
+  <key>NSLocalNetworkUsageDescription</key><string>CloudShare sends photos and videos to devices nearby and receives theirs. CloudShare ใช้ส่งรูปภาพและวิดีโอให้เครื่องที่อยู่ใกล้และรับจากเครื่องเหล่านั้น</string>
   <key>NSAppleEventsUsageDescription</key><string>IngUn Photos sets the picture of the desktop when you ask for it. ใช้ตั้งรูปเป็นภาพพื้นหลังเมื่อคุณสั่ง</string>
 </dict>
 </plist>

@@ -355,4 +355,26 @@
     <string name="motion_out">Ao sair</string>
     <string name="motion_time">Duração</string>
     <string name="seconds_short">%1$.1f s</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Enviar com CloudShare</string>
+    <string name="cs_help">Envie fotos e vídeos direto para aparelhos próximos, sem parear e sem digitar endereço. Abra o IngUn Photos ou o IngUn Explorer com o CloudShare ligado nos dois aparelhos, na mesma rede.</string>
+    <string name="cs_use">Usar o CloudShare</string>
+    <string name="cs_choose">Escolha o aparelho que vai receber %1$d itens</string>
+    <string name="cs_looking">Procurando aparelhos próximos…</string>
+    <string name="cs_waiting">Aguardando %1$s aceitar</string>
+    <string name="cs_sending">Enviando para %1$s</string>
+    <string name="cs_code">As duas telas devem mostrar o mesmo número</string>
+    <string name="cs_declined">%1$s não aceitou os arquivos</string>
+    <string name="cs_unreachable">Não foi possível alcançar %1$s. Mantenha os dois aparelhos na mesma rede e permita o IngUn Photos se um firewall perguntar.</string>
+    <string name="cs_send_failed">Nem todos os arquivos chegaram a %1$s</string>
+    <string name="cs_sent">%1$d itens enviados para %2$s</string>
+    <string name="cs_offer">%1$s quer enviar %2$d itens para você</string>
+    <string name="cs_accept">Aceitar</string>
+    <string name="cs_decline">Recusar</string>
+    <string name="cs_receiving">Recebendo de %1$s</string>
+    <string name="cs_received">%1$d itens de %2$s estão em %3$s</string>
+    <string name="cs_failed">Nem todos os arquivos de %1$s chegaram</string>
+    <string name="cs_this">Aparelhos próximos veem este celular como %1$s</string>
+    <string name="cs_where">Fotos e vídeos recebidos vão para Pictures/CloudShare; outros arquivos, para Download/CloudShare. O celular pode ser encontrado enquanto o IngUn Photos estiver aberto.</string>
 </resources>

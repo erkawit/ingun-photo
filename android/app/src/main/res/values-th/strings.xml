@@ -349,4 +349,26 @@
     <string name="motion_out">ตอนออก</string>
     <string name="motion_time">เวลา</string>
     <string name="seconds_short">%1$.1f วินาที</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">ส่งด้วย CloudShare</string>
+    <string name="cs_help">ส่งรูปภาพและวิดีโอให้เครื่องที่อยู่ใกล้ได้ทันที ไม่ต้องจับคู่และไม่ต้องกรอกที่อยู่ เพียงเปิด IngUn Photos หรือ IngUn Explorer และเปิด CloudShare ไว้ทั้งสองเครื่อง ในเครือข่ายเดียวกัน</string>
+    <string name="cs_use">ใช้ CloudShare</string>
+    <string name="cs_choose">เลือกเครื่องที่จะส่ง %1$d รายการไปให้</string>
+    <string name="cs_looking">กำลังหาเครื่องที่อยู่ใกล้…</string>
+    <string name="cs_waiting">กำลังรอ %1$s กดรับ</string>
+    <string name="cs_sending">กำลังส่งให้ %1$s</string>
+    <string name="cs_code">ตัวเลขบนทั้งสองจอต้องตรงกัน</string>
+    <string name="cs_declined">%1$s ไม่ได้รับไฟล์</string>
+    <string name="cs_unreachable">ติดต่อ %1$s ไม่ได้ ให้ทั้งสองเครื่องอยู่ในเครือข่ายเดียวกัน หากไฟร์วอลล์ถาม ให้อนุญาต IngUn Photos</string>
+    <string name="cs_send_failed">ไฟล์ไปถึง %1$s ไม่ครบ</string>
+    <string name="cs_sent">ส่ง %1$d รายการให้ %2$s แล้ว</string>
+    <string name="cs_offer">%1$s ต้องการส่ง %2$d รายการให้คุณ</string>
+    <string name="cs_accept">รับไฟล์</string>
+    <string name="cs_decline">ไม่รับ</string>
+    <string name="cs_receiving">กำลังรับไฟล์จาก %1$s</string>
+    <string name="cs_received">ได้รับ %1$d รายการจาก %2$s แล้ว อยู่ใน %3$s</string>
+    <string name="cs_failed">ไฟล์จาก %1$s มาไม่ครบ</string>
+    <string name="cs_this">เครื่องที่อยู่ใกล้จะเห็นมือถือเครื่องนี้ในชื่อ %1$s</string>
+    <string name="cs_where">รูปภาพและวิดีโอที่ได้รับจะอยู่ใน Pictures/CloudShare ไฟล์อื่นอยู่ใน Download/CloudShare เครื่องอื่นจะพบมือถือนี้ขณะเปิด IngUn Photos อยู่</string>
 </resources>

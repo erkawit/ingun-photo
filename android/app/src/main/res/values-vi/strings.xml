@@ -349,4 +349,26 @@
     <string name="motion_out">Khi ra</string>
     <string name="motion_time">Thời gian</string>
     <string name="seconds_short">%1$.1f giây</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Gửi bằng CloudShare</string>
+    <string name="cs_help">Gửi ảnh và video thẳng tới thiết bị ở gần, không cần ghép đôi hay nhập địa chỉ. Mở IngUn Photos hoặc IngUn Explorer và bật CloudShare trên cả hai thiết bị, trong cùng một mạng.</string>
+    <string name="cs_use">Dùng CloudShare</string>
+    <string name="cs_choose">Chọn thiết bị nhận %1$d mục</string>
+    <string name="cs_looking">Đang tìm thiết bị ở gần…</string>
+    <string name="cs_waiting">Đang chờ %1$s chấp nhận</string>
+    <string name="cs_sending">Đang gửi tới %1$s</string>
+    <string name="cs_code">Hai màn hình phải hiện cùng một số</string>
+    <string name="cs_declined">%1$s không nhận tệp</string>
+    <string name="cs_unreachable">Không kết nối được %1$s. Hãy để hai thiết bị trong cùng một mạng và cho phép IngUn Photos nếu tường lửa hỏi.</string>
+    <string name="cs_send_failed">Không phải tất cả tệp đều đến %1$s</string>
+    <string name="cs_sent">Đã gửi %1$d mục tới %2$s</string>
+    <string name="cs_offer">%1$s muốn gửi cho bạn %2$d mục</string>
+    <string name="cs_accept">Nhận</string>
+    <string name="cs_decline">Từ chối</string>
+    <string name="cs_receiving">Đang nhận từ %1$s</string>
+    <string name="cs_received">Đã nhận %1$d mục từ %2$s, nằm trong %3$s</string>
+    <string name="cs_failed">Tệp từ %1$s chưa đến đủ</string>
+    <string name="cs_this">Thiết bị ở gần thấy điện thoại này với tên %1$s</string>
+    <string name="cs_where">Ảnh và video nhận được nằm trong Pictures/CloudShare, tệp khác trong Download/CloudShare. Thiết bị khác tìm thấy điện thoại này khi IngUn Photos đang mở.</string>
 </resources>

@@ -5,6 +5,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod api;
+mod cloudshare;
 mod companions;
 mod files;
 mod library;
@@ -85,6 +86,7 @@ fn main() {
     }
     *api::WISH.lock().unwrap_or_else(PoisonError::into_inner) = paths;
     std::thread::spawn(|| files::tidy(2 << 30));
+    cloudshare::resume();
     window();
 }
 

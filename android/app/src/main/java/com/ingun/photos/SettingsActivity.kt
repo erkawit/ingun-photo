@@ -56,6 +56,9 @@ class SettingsActivity : Screen() {
             Partners.start(this, Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA, Uri.parse("package:$packageName")))
         }
 
+        head(R.string.cloudshare)
+        item(R.drawable.ic_cloudshare, getString(R.string.cs_use), Nearby.describe(this), Switch(this).apply { isChecked = Nearby.wanted; isClickable = false; isFocusable = false }) { Nearby.wanted = !Nearby.wanted; fill() }
+
         head(R.string.updates)
         switch(R.drawable.ic_update, R.string.update_auto, R.string.update_auto_text, Prefs.autoUpdate) { Prefs.autoUpdate = !Prefs.autoUpdate; fill() }
         item(R.drawable.ic_reset, getString(R.string.update_check), getString(R.string.version, BuildConfig.VERSION_NAME)) { Updater.check(this) }

@@ -75,6 +75,36 @@ const parts = {
     await until('the file has its new name', () => existsSync(join(folder, 'Renamed.jpg')) && !existsSync(join(folder, 'Card.jpg')))
   },
 
+  async cloudshare(open) {
+    // Two apps on this computer find each other and send photos, as two computers on one network do.
+    const inbox = join(work, 'cloudshare-in')
+    const a = await open({ env: { INGUN_CLOUDSHARE: join(work, 'cloudshare-a') } }), b = await open({ env: { INGUN_CLOUDSHARE: inbox } })
+    const p = a.page, q = b.page
+    await p.click('.side button:has-text("Settings")')
+    await p.click('label.toggle:has-text("Use CloudShare") input')
+    await until('CloudShare is on', async () => (await a.api('cloudshare', { do: 'state' })).on)
+    await p.keyboard.press('Escape')
+    await b.api('cloudshare', { do: 'on' })
+    await until('the pictures are there', async () => await p.locator('.tile').count() === 8)
+    await pick(p, 'Bars.jpg', 'Gradient.jpg')
+    await p.click('.bar button[aria-label="Send with CloudShare"]')
+    const name = (await b.api('cloudshare', { do: 'state' })).name
+    await p.waitForSelector(`.dialog button.place:has-text("${name}")`, { timeout: 30000 })
+    await p.screenshot({ path: join(shots, 'cloudshare-choose.png') })
+    await p.click(`.dialog button.place:has-text("${name}")`)
+    // Both screens show the same number, and the other side accepts.
+    await q.waitForSelector('.dialog .code')
+    const shown = async page => (await page.locator('.dialog .code').getAttribute('aria-label'))
+    await until('the sender shows the number', async () => /^\d{4}$/.test(await shown(p) || ''))
+    check(await shown(p) === await shown(q), 'both show the same number')
+    await q.screenshot({ path: join(shots, 'cloudshare-offer.png') })
+    await q.click('.dialog button:has-text("Accept")')
+    await until('the photos arrived', () => existsSync(join(inbox, 'Bars.jpg')) && existsSync(join(inbox, 'Gradient.jpg')), 60)
+    check(statSync(join(inbox, 'Bars.jpg')).size === statSync(join(a.folder, 'Bars.jpg')).size, 'the whole photo arrived')
+    await until('the sender was told', () => p.evaluate(() => messages.some(m => m.includes('2 items went to'))))
+    await until('the receiver was told', () => q.evaluate(() => messages.some(m => m.includes('2 items from'))))
+  },
+
   async looks(open) {
     // Every language and both looks: nothing may stick out of its button.
     const { page: p } = await open({ size: [1000, 700] })

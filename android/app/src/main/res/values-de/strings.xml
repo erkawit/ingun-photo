@@ -352,4 +352,26 @@
     <string name="motion_out">Beim Verschwinden</string>
     <string name="motion_time">Dauer</string>
     <string name="seconds_short">%1$.1f s</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Mit CloudShare senden</string>
+    <string name="cs_help">Fotos und Videos direkt an Geräte in der Nähe senden, ohne Kopplung und ohne Adresse. Öffne auf beiden Geräten im selben Netzwerk IngUn Photos oder IngUn Explorer mit eingeschaltetem CloudShare.</string>
+    <string name="cs_use">CloudShare verwenden</string>
+    <string name="cs_choose">Gerät für %1$d Elemente wählen</string>
+    <string name="cs_looking">Suche nach Geräten in der Nähe…</string>
+    <string name="cs_waiting">Warten, bis %1$s annimmt</string>
+    <string name="cs_sending">Senden an %1$s</string>
+    <string name="cs_code">Beide Bildschirme müssen dieselbe Zahl zeigen</string>
+    <string name="cs_declined">%1$s hat die Dateien nicht angenommen</string>
+    <string name="cs_unreachable">%1$s ist nicht erreichbar. Beide Geräte müssen im selben Netzwerk sein; erlaube IngUn Photos, falls eine Firewall fragt.</string>
+    <string name="cs_send_failed">Nicht alle Dateien sind bei %1$s angekommen</string>
+    <string name="cs_sent">%1$d Elemente an %2$s gesendet</string>
+    <string name="cs_offer">%1$s möchte dir %2$d Elemente senden</string>
+    <string name="cs_accept">Annehmen</string>
+    <string name="cs_decline">Ablehnen</string>
+    <string name="cs_receiving">Empfang von %1$s</string>
+    <string name="cs_received">%1$d Elemente von %2$s liegen in %3$s</string>
+    <string name="cs_failed">Die Dateien von %1$s sind nicht vollständig angekommen</string>
+    <string name="cs_this">Geräte in der Nähe sehen dieses Telefon als %1$s</string>
+    <string name="cs_where">Empfangene Fotos und Videos landen in Pictures/CloudShare, andere Dateien in Download/CloudShare. Das Telefon ist auffindbar, solange IngUn Photos geöffnet ist.</string>
 </resources>

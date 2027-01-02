@@ -355,4 +355,26 @@
     <string name="motion_out">À la sortie</string>
     <string name="motion_time">Durée</string>
     <string name="seconds_short">%1$.1f s</string>
+    <!-- CloudShare -->
+    <string name="cloudshare">CloudShare</string>
+    <string name="cs_send">Envoyer avec CloudShare</string>
+    <string name="cs_help">Envoyez photos et vidéos directement aux appareils proches, sans association ni adresse à saisir. Ouvrez IngUn Photos ou IngUn Explorer avec CloudShare activé sur les deux appareils, sur le même réseau.</string>
+    <string name="cs_use">Utiliser CloudShare</string>
+    <string name="cs_choose">Choisissez l\'appareil qui recevra %1$d éléments</string>
+    <string name="cs_looking">Recherche d\'appareils proches…</string>
+    <string name="cs_waiting">En attente de l\'accord de %1$s</string>
+    <string name="cs_sending">Envoi vers %1$s</string>
+    <string name="cs_code">Les deux écrans doivent afficher le même nombre</string>
+    <string name="cs_declined">%1$s n\'a pas accepté les fichiers</string>
+    <string name="cs_unreachable">Impossible de joindre %1$s. Gardez les deux appareils sur le même réseau et autorisez IngUn Photos si un pare-feu le demande.</string>
+    <string name="cs_send_failed">Tous les fichiers ne sont pas arrivés sur %1$s</string>
+    <string name="cs_sent">%1$d éléments envoyés à %2$s</string>
+    <string name="cs_offer">%1$s veut vous envoyer %2$d éléments</string>
+    <string name="cs_accept">Accepter</string>
+    <string name="cs_decline">Refuser</string>
+    <string name="cs_receiving">Réception depuis %1$s</string>
+    <string name="cs_received">%1$d éléments de %2$s sont dans %3$s</string>
+    <string name="cs_failed">Les fichiers de %1$s ne sont pas tous arrivés</string>
+    <string name="cs_this">Les appareils proches voient ce téléphone sous le nom %1$s</string>
+    <string name="cs_where">Les photos et vidéos reçues vont dans Pictures/CloudShare, les autres fichiers dans Download/CloudShare. Le téléphone est visible tant qu\'IngUn Photos est ouvert.</string>
 </resources>

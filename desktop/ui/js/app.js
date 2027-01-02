@@ -5,6 +5,7 @@ import { Library } from './library.js'
 import { openViewer } from './viewer.js'
 import { settingsPage } from './settings.js'
 import { lookForUpdate, updateSpot } from './update.js'
+import { startCloudShare } from './cloudshare.js'
 
 const app = document.getElementById('app')
 const system = matchMedia('(prefers-color-scheme: dark)')
@@ -177,6 +178,7 @@ async function start() {
   on('given', given)
   on('dropped', dropped)
   on('drag', on => document.documentElement.classList.toggle('drag', on))
+  startCloudShare()
   if (!s.engine) toast(t('noEngine'), null, null, 0)
   if (s.given) given(s.given)
   lookForUpdate()
